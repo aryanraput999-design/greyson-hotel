@@ -120,24 +120,44 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
  <div class="tablewrap"><table><thead><tr><th>Name</th><th>CNIC</th><th>Mobile</th><th>Email</th><th>History</th></tr></thead><tbody id="guestsTable"></tbody></table></div>
 </section>
 
+
 <section class="page" id="bookings">
- <h2>Bookings & Check-in</h2>
+ <h2>Reception — Booking & Check-in</h2>
  <div class="card">
-  <h3>Create Booking</h3>
+  <h3>Guest Information</h3>
+  <label>Existing Guest (optional)</label>
+  <select id="bGuest"></select>
   <div class="formgrid">
-   <div><label>Select Guest *</label><select id="bGuest"></select></div>
-   <div><label>Room *</label><select id="bRoom"></select></div>
-   <div><label>Booking Type</label><select id="bType"><option>Advance</option><option>Walk-in</option></select></div>
-   <div><label>Check-in *</label><input id="bIn" type="date"></div>
-   <div><label>Check-out *</label><input id="bOut" type="date"></div>
-   <div><label>Total Amount (PKR) *</label><input id="bTotal" type="number" min="0"></div>
-   <div><label>Advance Received (PKR)</label><input id="bAdvance" type="number" min="0" value="0"></div>
+   <div><label>Guest Full Name *</label><input id="bGuestName" placeholder="Enter guest name"></div>
+   <div><label>Mobile Number *</label><input id="bGuestPhone" type="tel" placeholder="03XXXXXXXXX"></div>
+   <div><label>CNIC Number *</label><input id="bGuestCnic" placeholder="XXXXX-XXXXXXX-X"></div>
+   <div><label>Email (optional)</label><input id="bGuestEmail" type="email" placeholder="Email"></div>
   </div>
-  <button onclick="addBooking()">Create Booking</button>
+  <hr>
+  <h3>Booking Information</h3>
+  <div class="formgrid">
+   <div><label>Booking Type</label>
+    <select id="bType">
+     <option value="Advance">Advance Booking</option>
+     <option value="Walk-in">Walk-in Check-in Now</option>
+    </select>
+   </div>
+   <div><label>Room *</label><select id="bRoom"></select></div>
+   <div><label>Check-in Date *</label><input id="bIn" type="date"></div>
+   <div><label>Check-out Date *</label><input id="bOut" type="date"></div>
+   <div><label>Total Rent (PKR) *</label><input id="bTotal" type="number" min="1"></div>
+   <div><label>Advance Payment (PKR)</label><input id="bAdvance" type="number" min="0" value="0"></div>
+  </div>
+  <button onclick="addBooking()">Save Booking / Check-in</button>
  </div>
- <h3>Booking Records</h3>
- <input id="bookingSearch" placeholder="Search booking number, guest or room" oninput="renderBookings()">
- <div class="tablewrap"><table><thead><tr><th>Booking No.</th><th>Guest</th><th>Room</th><th>Dates</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bookingsTable"></tbody></table></div>
+ <h3>Booking History</h3>
+ <input id="bookingSearch" placeholder="Search booking, guest, mobile or room" oninput="renderBookings()">
+ <div class="tablewrap">
+  <table>
+   <thead><tr><th>Booking No.</th><th>Guest</th><th>Mobile</th><th>Room</th><th>Dates</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+   <tbody id="bookingsTable"></tbody>
+  </table>
+ </div>
 </section>
 
 <section class="page" id="payments">
