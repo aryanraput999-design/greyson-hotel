@@ -25,15 +25,15 @@ header h1{margin:0;font-size:23px}
 nav{display:flex;gap:8px;padding:13px 18px;flex-wrap:wrap;background:#17232c}
 nav button{background:#30414c;color:white}
 nav button.active{background:var(--gold);color:#101820}
-main{max-width:1300px;margin:auto;padding:20px}
+main{max-width:1400px;margin:auto;padding:20px}
 .page{display:none}.page.active{display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin:15px 0}
-.card{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:10px}
+.card{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:10px;margin-bottom:15px}
 .metric{font-size:27px;color:var(--gold);font-weight:bold;margin-top:9px}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .formgrid>div{min-width:0}
 .tablewrap{overflow-x:auto;margin-top:15px}
-table{width:100%;border-collapse:collapse;background:var(--panel);min-width:600px}
+table{width:100%;border-collapse:collapse;background:var(--panel);min-width:750px}
 th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
 th{color:var(--gold)}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -42,7 +42,9 @@ th{color:var(--gold)}
 hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 .notice{padding:12px;background:#263a46;border-radius:8px;margin:12px 0;color:#d9e2e8}
 #message{color:var(--gold);font-size:13px;min-height:18px}
+.bad{color:#ff9999}.good{color:#9bd7aa}
 @media(max-width:600px){main{padding:12px}header{padding:14px}nav{padding:10px}nav button{font-size:12px;padding:9px}}
+@media print{body{background:white;color:black}header,nav,.no-print{display:none!important}main{padding:0}.card{background:white;color:black;border:1px solid #ccc}.metric,h1,h2,h3{color:#795c2d}}
 </style>
 </head>
 <body>
@@ -63,7 +65,7 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
   <input id="loginPassword" type="password" placeholder="Password">
   <button style="width:100%" onclick="login()">Login</button>
   <p id="message"></p>
-  <p class="small">Your database connection details are saved in this browser only. Never enter a secret/service-role key here.</p>
+  <p class="small">Use only the Supabase Publishable Key. Never use a secret/service-role key here.</p>
  </div>
 </div>
 
@@ -72,11 +74,11 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
  <div><h1>THE GREYSON</h1><div class="small">Suites & Hotel Management</div></div>
  <div><span id="userLabel" class="small"></span> <button class="secondary" onclick="logout()">Logout</button></div>
 </header>
-<nav id="navigation">
+<nav>
  <button class="active" onclick="page('dashboard',this)">Dashboard</button>
  <button onclick="page('rooms',this)">Rooms</button>
  <button onclick="page('guests',this)">Guests</button>
- <button onclick="page('bookings',this)">Bookings</button>
+ <button onclick="page('bookings',this)">Reception / Bookings</button>
  <button onclick="page('payments',this)">Payments</button>
  <button onclick="page('expenses',this)">Expenses</button>
  <button onclick="page('reports',this)">Reports</button>
@@ -86,21 +88,24 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <section class="page active" id="dashboard">
  <h2>Hotel Dashboard</h2>
  <div class="cards">
-  <div class="card">Total Rooms<div class="metric" id="dRooms">12</div></div>
+  <div class="card">Total Rooms<div class="metric" id="dRooms">0</div></div>
   <div class="card">Occupied<div class="metric" id="dOccupied">0</div></div>
-  <div class="card">Vacant<div class="metric" id="dVacant">12</div></div>
+  <div class="card">Reserved<div class="metric" id="dReserved">0</div></div>
+  <div class="card">Vacant<div class="metric" id="dVacant">0</div></div>
   <div class="card">Active Bookings<div class="metric" id="dBookings">0</div></div>
   <div class="card">Guest Records<div class="metric" id="dGuests">0</div></div>
-  <div class="card">Total Payments<div class="metric" id="dIncome">PKR 0</div></div>
+  <div class="card">Payments Received<div class="metric" id="dIncome">PKR 0</div></div>
  </div>
- <div class="notice">Welcome to The Greyson Suites & Hotel. Select a section above to manage hotel operations.</div>
+ <div class="notice">The Greyson Suites & Hotel — Reception and Management System</div>
  <button onclick="refreshAll()">Refresh Dashboard</button>
 </section>
 
 <section class="page" id="rooms">
  <h2>Room Management</h2>
- <p class="small">12 rooms across 6 floors. Update room status and nightly rate.</p>
- <div class="tablewrap"><table><thead><tr><th>Room</th><th>Floor</th><th>Status</th><th>Rate (PKR)</th><th>Action</th></tr></thead><tbody id="roomsTable"></tbody></table></div>
+ <p class="small">12 rooms across 6 floors. Room status and daily rate.</p>
+ <div class="tablewrap"><table>
+ <thead><tr><th>Room</th><th>Floor</th><th>Status</th><th>Daily Rate (PKR)</th><th>Action</th></tr></thead>
+ <tbody id="roomsTable"></tbody></table></div>
 </section>
 
 <section class="page" id="guests">
@@ -109,26 +114,30 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
   <h3>Add New Guest</h3>
   <div class="formgrid">
    <div><label>Full Name *</label><input id="gName" placeholder="Guest full name"></div>
-   <div><label>CNIC</label><input id="gCnic" placeholder="XXXXX-XXXXXXX-X"></div>
-   <div><label>Mobile</label><input id="gPhone" placeholder="03XXXXXXXXX"></div>
+   <div><label>Mobile Number *</label><input id="gPhone" placeholder="03XXXXXXXXX"></div>
+   <div><label>CNIC *</label><input id="gCnic" placeholder="XXXXX-XXXXXXX-X"></div>
    <div><label>Email</label><input id="gEmail" type="email" placeholder="Email address"></div>
   </div>
   <button onclick="addGuest()">Save Guest</button>
  </div>
  <h3>Guest Records / Returning Guests</h3>
- <input id="guestSearch" placeholder="Search by name, CNIC or mobile" oninput="renderGuests()">
- <div class="tablewrap"><table><thead><tr><th>Name</th><th>CNIC</th><th>Mobile</th><th>Email</th><th>History</th></tr></thead><tbody id="guestsTable"></tbody></table></div>
+ <input id="guestSearch" placeholder="Search name, CNIC or mobile" oninput="renderGuests()">
+ <div class="tablewrap"><table>
+ <thead><tr><th>Name</th><th>CNIC</th><th>Mobile</th><th>Email</th><th>Bookings</th><th>Action</th></tr></thead>
+ <tbody id="guestsTable"></tbody></table></div>
 </section>
-
 
 <section class="page" id="bookings">
  <h2>Reception — Booking & Check-in</h2>
  <div class="card">
   <h3>Guest Information</h3>
-  <label>Existing Guest (optional)</label>
-  <select id="bGuest"></select>
+  <label>Find Existing Guest (selecting fills guest details)</label>
+  <input id="guestLookup" placeholder="Search guest name or mobile" oninput="filterGuestOptions()">
+  <select id="bGuest" onchange="selectGuest()">
+   <option value="">New Guest / Enter Details Below</option>
+  </select>
   <div class="formgrid">
-   <div><label>Guest Full Name *</label><input id="bGuestName" placeholder="Enter guest name"></div>
+   <div><label>Guest Full Name *</label><input id="bGuestName" placeholder="Guest full name"></div>
    <div><label>Mobile Number *</label><input id="bGuestPhone" type="tel" placeholder="03XXXXXXXXX"></div>
    <div><label>CNIC Number *</label><input id="bGuestCnic" placeholder="XXXXX-XXXXXXX-X"></div>
    <div><label>Email (optional)</label><input id="bGuestEmail" type="email" placeholder="Email"></div>
@@ -137,27 +146,36 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
   <h3>Booking Information</h3>
   <div class="formgrid">
    <div><label>Booking Type</label>
-    <select id="bType">
+    <select id="bType" onchange="bookingTypeChanged()">
      <option value="Advance">Advance Booking</option>
      <option value="Walk-in">Walk-in Check-in Now</option>
     </select>
    </div>
-   <div><label>Room *</label><select id="bRoom"></select></div>
-   <div><label>Check-in Date *</label><input id="bIn" type="date"></div>
-   <div><label>Check-out Date *</label><input id="bOut" type="date"></div>
-   <div><label>Total Rent (PKR) *</label><input id="bTotal" type="number" min="1"></div>
+   <div><label>Room *</label><select id="bRoom"><option value="">Choose dates first</option></select></div>
+   <div><label>Check-in Date *</label><input id="bIn" type="date" onchange="updateRoomOptions()"></div>
+   <div><label>Check-in Time *</label><input id="bInTime" type="time"></div>
+   <div><label>Check-out Date *</label><input id="bOut" type="date" onchange="updateRoomOptions()"></div>
+   <div><label>Check-out Time *</label><input id="bOutTime" type="time"></div>
+   <div><label>Daily Room Rate (PKR)</label><input id="bRate" type="number" min="0" oninput="calculateQuote()"></div>
+   <div><label>Grace Period (minutes)</label><input id="bGrace" type="number" min="0" value="60" oninput="calculateQuote()"></div>
+   <div><label>Extra / Late Checkout Rate per Hour (PKR)</label><input id="bHourly" type="number" min="0" value="0"></div>
+   <div><label>Estimated Nights</label><input id="bNights" readonly></div>
+   <div><label>Total Rent (PKR)</label><input id="bTotal" type="number" min="0"></div>
    <div><label>Advance Payment (PKR)</label><input id="bAdvance" type="number" min="0" value="0"></div>
   </div>
-  <button onclick="addBooking()">Save Booking / Check-in</button>
+  <p class="small">Grace period is applied after the scheduled checkout time. Extra checkout charges are calculated at checkout using the hourly rate.</p>
+  <div class="actions">
+   <button onclick="addBooking()">Save Booking / Check-in</button>
+   <button class="secondary" onclick="clearBookingForm()">Clear Form</button>
+  </div>
+  <p id="bookingMessage" class="small"></p>
  </div>
+
  <h3>Booking History</h3>
- <input id="bookingSearch" placeholder="Search booking, guest, mobile or room" oninput="renderBookings()">
- <div class="tablewrap">
-  <table>
-   <thead><tr><th>Booking No.</th><th>Guest</th><th>Mobile</th><th>Room</th><th>Dates</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
-   <tbody id="bookingsTable"></tbody>
-  </table>
- </div>
+ <input id="bookingSearch" placeholder="Search booking number, guest, mobile or room" oninput="renderBookings()">
+ <div class="tablewrap"><table>
+ <thead><tr><th>Booking No.</th><th>Guest</th><th>Mobile</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+ <tbody id="bookingsTable"></tbody></table></div>
 </section>
 
 <section class="page" id="payments">
@@ -173,7 +191,7 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
   <button onclick="addPayment()">Save Payment</button>
  </div>
  <h3>Payment History</h3>
- <div class="tablewrap"><table><thead><tr><th>Date</th><th>Booking</th><th>Amount</th><th>Method</th><th>Note</th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Booking</th><th>Guest</th><th>Amount</th><th>Method</th><th>Note</th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
 </section>
 
 <section class="page" id="expenses">
@@ -181,7 +199,7 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
  <div class="card">
   <h3>Add Expense</h3>
   <div class="formgrid">
-   <div><label>Expense Title</label><input id="eTitle" placeholder="Electricity, salary, supplies..."></div>
+   <div><label>Expense Title</label><input id="eTitle" placeholder="Electricity, salary, supplies"></div>
    <div><label>Category</label><select id="eCategory"><option>Utilities</option><option>Salary</option><option>Maintenance</option><option>Supplies</option><option>Other</option></select></div>
    <div><label>Amount (PKR)</label><input id="eAmount" type="number" min="1"></div>
    <div><label>Date</label><input id="eDate" type="date"></div>
@@ -206,44 +224,51 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
   <div class="card">Expenses<div class="metric" id="rExpenses">PKR 0</div></div>
   <div class="card">Difference<div class="metric" id="rProfit">PKR 0</div></div>
  </div>
- <p class="small">Difference means recorded payments minus recorded expenses. It is not necessarily accounting profit.</p>
+ <p class="small">Difference = recorded payments minus recorded expenses. It is not necessarily accounting profit.</p>
 </section>
-
 </main>
 </div>
 
 <script>
-let db=null, currentUser=null, currentProfile=null;
+let db=null,currentUser=null,currentProfile=null;
 let rooms=[],guests=[],bookings=[],payments=[],expenses=[];
 const $=id=>document.getElementById(id);
 const money=n=>'PKR '+Number(n||0).toLocaleString('en-PK');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=t=>$('message').textContent=t;
+const today=()=>new Date().toISOString().slice(0,10);
+const nowTime=()=>{let d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function stamp(date,time){return new Date(date+'T'+time+':00');}
+function setDefaults(){
+ $('bIn').value=today();$('bInTime').value=nowTime();
+ let d=new Date();d.setDate(d.getDate()+1);
+ $('bOut').value=d.toISOString().slice(0,10);$('bOutTime').value='12:00';
+ $('eDate').value=today();
+}
 function saveConfig(){
  const url=$('projectUrl').value.trim(),key=$('publishableKey').value.trim();
- if(!url.startsWith('https://')||!key){msg('Enter a valid Project URL and Publishable Key.');return}
+ if(!url.startsWith('https://')||!key){msg('Enter Project URL and Publishable Key');return}
  localStorage.setItem('greyson_url',url);localStorage.setItem('greyson_key',key);
- msg('Database details saved. Now login.');
+ msg('Database details saved. Login now.');
 }
 function connect(){
  const url=localStorage.getItem('greyson_url'),key=localStorage.getItem('greyson_key');
- if(!url||!key)throw Error('First enter your Supabase Project URL and Publishable Key.');
+ if(!url||!key)throw Error('Enter Supabase Project URL and Publishable Key first.');
  db=window.supabase.createClient(url,key);
 }
 async function login(){
  try{
-  connect();
-  msg('Signing in...');
+  connect();msg('Signing in...');
   const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
   if(error)throw error;
   currentUser=data.user;
   const {data:profile,error:pe}=await db.from('profiles').select('*').eq('id',currentUser.id).single();
-  if(pe)throw Error('Login succeeded, but staff profile was not found. Check profiles table and role.');
-  if(!['admin','staff'].includes(profile.role))throw Error('This account does not have hotel access.');
+  if(pe)throw Error('Login succeeded but staff profile was not found: '+pe.message);
+  if(!['admin','staff'].includes(profile.role))throw Error('This account has no hotel access role.');
   currentProfile=profile;
   $('loginScreen').style.display='none';$('app').style.display='block';
   $('userLabel').textContent=(profile.full_name||currentUser.email)+' ('+profile.role+')';
-  await refreshAll();
+  setDefaults();await refreshAll();
  }catch(e){msg(e.message||'Login failed');}
 }
 async function logout(){
@@ -272,12 +297,13 @@ async function refreshAll(){
  }catch(e){alert('Database error: '+e.message);}
 }
 function renderAll(){
- renderRooms();renderGuests();renderBookings();renderPayments();renderExpenses();renderSelectors();dashboard();
+ renderRooms();renderGuests();renderBookings();renderPayments();renderExpenses();
+ renderSelectors();dashboard();updateRoomOptions();
 }
 function dashboard(){
- const occupied=rooms.filter(r=>r.status==='occupied').length;
  $('dRooms').textContent=rooms.length;
- $('dOccupied').textContent=occupied;
+ $('dOccupied').textContent=rooms.filter(r=>r.status==='occupied').length;
+ $('dReserved').textContent=rooms.filter(r=>r.status==='reserved').length;
  $('dVacant').textContent=rooms.filter(r=>r.status==='vacant').length;
  $('dBookings').textContent=bookings.filter(b=>['booked','checked_in'].includes(b.status)).length;
  $('dGuests').textContent=guests.length;
@@ -286,167 +312,224 @@ function dashboard(){
 function renderRooms(){
  $('roomsTable').innerHTML=rooms.map(r=>`<tr>
  <td>${esc(r.id)}</td><td>${esc(r.floor)}</td><td class="status">${esc(r.status)}</td>
- <td><input style="width:110px" type="number" id="rate${esc(r.id)}" value="${Number(r.price||0)}"></td>
+ <td><input style="width:120px" type="number" id="rate${esc(r.id)}" value="${Number(r.price||0)}"></td>
  <td><div class="actions"><button onclick="updateRoom('${esc(r.id)}')">Save Rate</button>
- <select style="width:130px" id="status${esc(r.id)}">
- ${['vacant','occupied','reserved','maintenance'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}
- </select><button class="secondary" onclick="updateRoom('${esc(r.id)}')">Update</button></div></td></tr>`).join('');
+ <select style="width:130px" id="status${esc(r.id)}">${['vacant','occupied','reserved','maintenance'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+ <button class="secondary" onclick="updateRoom('${esc(r.id)}')">Update</button></div></td></tr>`).join('');
 }
 async function updateRoom(id){
  try{
-  const price=Number($('rate'+id).value),status=$('status'+id).value;
-  const {error}=await db.from('rooms').update({price,status}).eq('id',id);
+  const {error}=await db.from('rooms').update({price:Number($('rate'+id).value),status:$('status'+id).value}).eq('id',id);
   if(error)throw error;await refreshAll();
  }catch(e){alert(e.message);}
 }
 function renderGuests(){
- const q=($('guestSearch').value||'').toLowerCase();
+ const q=($('guestSearch')?.value||'').toLowerCase();
  $('guestsTable').innerHTML=guests.filter(g=>[g.full_name,g.cnic,g.phone].join(' ').toLowerCase().includes(q)).map(g=>{
   const count=bookings.filter(b=>b.guest_id===g.id).length;
-  return `<tr><td>${esc(g.full_name)}</td><td>${esc(g.cnic)}</td><td>${esc(g.phone)}</td><td>${esc(g.email)}</td><td>${count} booking(s)</td></tr>`;
+  return `<tr><td>${esc(g.full_name)}</td><td>${esc(g.cnic)}</td><td>${esc(g.phone)}</td><td>${esc(g.email)}</td><td>${count}</td><td><button onclick="showGuestHistory('${g.id}')">History</button></td></tr>`;
  }).join('');
 }
 async function addGuest(){
  try{
-  const full_name=$('gName').value.trim(),cnic=$('gCnic').value.trim()||null;
-  if(!full_name)throw Error('Guest name is required.');
-  const {error}=await db.from('guests').insert({full_name,cnic,phone:$('gPhone').value.trim(),email:$('gEmail').value.trim()});
+  const full_name=$('gName').value.trim(),phone=$('gPhone').value.trim(),cnic=$('gCnic').value.trim();
+  if(!full_name||!phone||!cnic)throw Error('Name, mobile and CNIC are required.');
+  const {error}=await db.from('guests').insert({full_name,phone,cnic,email:$('gEmail').value.trim()});
   if(error)throw error;
-  ['gName','gCnic','gPhone','gEmail'].forEach(id=>$(id).value='');
+  ['gName','gPhone','gCnic','gEmail'].forEach(id=>$(id).value='');
   await refreshAll();alert('Guest saved.');
  }catch(e){alert(e.message);}
 }
+function showGuestHistory(id){
+ const g=guests.find(x=>x.id===id);
+ const list=bookings.filter(b=>b.guest_id===id);
+ alert('Guest: '+g.full_name+'\nMobile: '+g.phone+'\nTotal bookings: '+list.length+'\n\n'+list.map(b=>b.booking_no+' | Room '+b.room_id+' | '+b.status+' | '+money(b.total_amount)).join('\n'));
+}
 function renderSelectors(){
- $('bGuest').innerHTML='<option value="">Select guest</option>'+guests.map(g=>`<option value="${g.id}">${esc(g.full_name)} — ${esc(g.cnic||'No CNIC')}</option>`).join('');
- $('bRoom').innerHTML=rooms.filter(r=>r.status==='vacant').map(r=>`<option value="${esc(r.id)}">Room ${esc(r.id)} — Floor ${r.floor}</option>`).join('');
+ const sel=$('bGuest');
+ const old=sel.value;
+ sel.innerHTML='<option value="">New Guest / Enter Details Below</option>'+guests.map(g=>`<option value="${g.id}">${esc(g.full_name)} — ${esc(g.phone)}</option>`).join('');
+ if(guests.some(g=>g.id===old))sel.value=old;
  $('pBooking').innerHTML='<option value="">Select booking</option>'+bookings.filter(b=>!['cancelled','checked_out'].includes(b.status)).map(b=>`<option value="${b.id}">${esc(b.booking_no)} — ${esc(guestName(b.guest_id))}</option>`).join('');
 }
+function filterGuestOptions(){
+ const q=$('guestLookup').value.toLowerCase();
+ $('bGuest').innerHTML='<option value="">New Guest / Enter Details Below</option>'+guests.filter(g=>(g.full_name+' '+g.phone+' '+g.cnic).toLowerCase().includes(q)).map(g=>`<option value="${g.id}">${esc(g.full_name)} — ${esc(g.phone)}</option>`).join('');
+}
+function selectGuest(){
+ const g=guests.find(x=>x.id===$('bGuest').value);
+ if(!g)return;
+ $('bGuestName').value=g.full_name||'';
+ $('bGuestPhone').value=g.phone||'';
+ $('bGuestCnic').value=g.cnic||'';
+ $('bGuestEmail').value=g.email||'';
+}
+function bookingTypeChanged(){
+ if($('bType').value==='Walk-in'){
+  $('bIn').value=today();$('bInTime').value=nowTime();
+ }
+}
 function guestName(id){return guests.find(g=>g.id===id)?.full_name||'Guest';}
+function guestPhone(id){return guests.find(g=>g.id===id)?.phone||'';}
 function paidFor(id){return payments.filter(p=>p.booking_id===id).reduce((s,p)=>s+Number(p.amount),0);}
+function nightsBetween(a,b){return Math.max(1,Math.ceil((stamp(b,'12:00')-stamp(a,'12:00'))/86400000));}
+function calculateQuote(){
+ const a=$('bIn').value,b=$('bOut').value;
+ if(!a||!b||b<=a){$('bNights').value='';return}
+ const n=nightsBetween(a,b);
+ $('bNights').value=n;
+ if($('bRate').value!=='')$('bTotal').value=n*Number($('bRate').value);
+}
+function overlaps(a,b,c,d){return a<d&&b>c;}
+function updateRoomOptions(){
+ const a=$('bIn').value,b=$('bOut').value;
+ const current=$('bRoom').value;
+ if(!a||!b||b<=a){$('bRoom').innerHTML='<option value="">Choose valid dates first</option>';return}
+ const available=rooms.filter(r=>{
+  if(r.status==='maintenance')return false;
+  return !bookings.some(x=>x.room_id==r.id&&['booked','checked_in'].includes(x.status)&&overlaps(a,b,x.check_in,x.check_out));
+ });
+ $('bRoom').innerHTML='<option value="">Select available room</option>'+available.map(r=>`<option value="${esc(r.id)}">Room ${esc(r.id)} — Floor ${esc(r.floor)} — ${money(r.price)}/day</option>`).join('');
+ if(available.some(r=>String(r.id)===current))$('bRoom').value=current;
+ $('bRoom').onchange=()=>{
+  const r=rooms.find(x=>String(x.id)===$('bRoom').value);
+  if(r){$('bRate').value=Number(r.price||0);calculateQuote();}
+ };
+}
 function renderBookings(){
  const q=($('bookingSearch').value||'').toLowerCase();
- $('bookingsTable').innerHTML=bookings.filter(b=>(b.booking_no+' '+guestName(b.guest_id)+' '+b.room_id).toLowerCase().includes(q)).map(b=>{
+ $('bookingsTable').innerHTML=bookings.filter(b=>(b.booking_no+' '+guestName(b.guest_id)+' '+guestPhone(b.guest_id)+' '+b.room_id).toLowerCase().includes(q)).map(b=>{
   const paid=paidFor(b.id),bal=Number(b.total_amount)-paid;
-  return `<tr><td>${esc(b.booking_no)}</td><td>${esc(guestName(b.guest_id))}</td><td>${esc(b.room_id)}</td>
-  <td>${esc(b.check_in)} to ${esc(b.check_out)}</td><td>${money(b.total_amount)}</td><td>${money(paid)}</td><td>${money(bal)}</td><td>${esc(b.status)}</td>
+  return `<tr><td>${esc(b.booking_no)}</td><td>${esc(guestName(b.guest_id))}</td><td>${esc(guestPhone(b.guest_id))}</td><td>${esc(b.room_id)}</td>
+  <td>${esc(b.check_in)} ${esc(b.check_in_time||'')}</td><td>${esc(b.check_out)} ${esc(b.check_out_time||'')}</td>
+  <td>${money(b.total_amount)}</td><td>${money(paid)}</td><td>${money(bal)}</td><td>${esc(b.status)}</td>
   <td><div class="actions">
   ${b.status==='booked'?`<button onclick="setBookingStatus('${b.id}','checked_in')">Check-in</button>`:''}
   ${b.status==='checked_in'?`<button onclick="setBookingStatus('${b.id}','checked_out')">Check-out</button>`:''}
   ${['booked','checked_in'].includes(b.status)?`<button class="danger" onclick="setBookingStatus('${b.id}','cancelled')">Cancel</button>`:''}
-  <button class="secondary" onclick="receipt('${b.id}')">Receipt</button>
-  </div></td></tr>`;
+  <button class="secondary" onclick="receipt('${b.id}')">Print Receipt</button></div></td></tr>`;
  }).join('');
 }
-
 async function addBooking(){
  try{
   const selected=$('bGuest').value;
   let guest_id=selected;
-
   if(!selected){
-   const full_name=$('bGuestName').value.trim();
-   const phone=$('bGuestPhone').value.trim();
-   const cnic=$('bGuestCnic').value.trim();
-   const email=$('bGuestEmail').value.trim();
-
-   if(!full_name||!phone||!cnic)
-    throw Error('Guest name, mobile and CNIC required');
-
-   const {data,error}=await db.from('guests')
-    .insert({full_name,phone,cnic,email})
-    .select().single();
-
-   if(error)throw error;
-   guest_id=data.id;
+   const full_name=$('bGuestName').value.trim(),phone=$('bGuestPhone').value.trim(),cnic=$('bGuestCnic').value.trim();
+   if(!full_name||!phone||!cnic)throw Error('Guest name, mobile and CNIC are required.');
+   const {data,error}=await db.from('guests').insert({full_name,phone,cnic,email:$('bGuestEmail').value.trim()}).select().single();
+   if(error)throw error;guest_id=data.id;
   }
-
-  const room_id=$('bRoom').value;
-  const check_in=$('bIn').value;
-  const check_out=$('bOut').value;
-  const total_amount=Number($('bTotal').value);
-  const advance=Number($('bAdvance').value||0);
-  const type=$('bType').value;
-
-  if(!room_id||!check_in||!check_out||check_out<=check_in)
-   throw Error('Select room and valid dates');
-
-  if(total_amount<=0||advance<0||advance>total_amount)
-   throw Error('Check total and advance amount');
-
-  const conflict=bookings.some(b=>
-   b.room_id===room_id&&
-   ['booked','checked_in'].includes(b.status)&&
-   check_in<b.check_out&&check_out>b.check_in
-  );
-
-  if(conflict)throw Error('Room is already booked');
-
+  const room_id=$('bRoom').value,check_in=$('bIn').value,check_out=$('bOut').value;
+  const check_in_time=$('bInTime').value,check_out_time=$('bOutTime').value;
+  const total_amount=Number($('bTotal').value),advance=Number($('bAdvance').value||0);
+  const type=$('bType').value,grace_minutes=Number($('bGrace').value||60);
+  const hourly_rate=Number($('bHourly').value||0);
+  if(!room_id||!check_in||!check_out||!check_in_time||!check_out_time||stamp(check_out,check_out_time)<=stamp(check_in,check_in_time))throw Error('Enter a valid room and check-in/check-out date and time.');
+  if(total_amount<=0||advance<0||advance>total_amount)throw Error('Check total rent and advance.');
+  if(grace_minutes<0||hourly_rate<0)throw Error('Grace and hourly rate cannot be negative.');
+  const conflict=bookings.some(x=>x.room_id==room_id&&['booked','checked_in'].includes(x.status)&&overlaps(check_in,check_out,x.check_in,x.check_out));
+  if(conflict)throw Error('This room already has a booking for these dates.');
   const booking_no='GR-'+Date.now();
   const status=type==='Walk-in'?'checked_in':'booked';
-
-  const {data:booking,error}=await db.from('bookings')
-   .insert({
-    booking_no,guest_id,room_id,check_in,check_out,
-    total_amount,advance,status
-   }).select().single();
-
+  const payload={booking_no,guest_id,room_id,check_in,check_out,check_in_time,check_out_time,total_amount,advance,status,booking_type:type,grace_minutes,hourly_rate,late_checkout_fee:0};
+  const {data:booking,error}=await db.from('bookings').insert(payload).select().single();
   if(error)throw error;
-
   if(advance>0){
-   const {error:pe}=await db.from('payments').insert({
-    booking_id:booking.id,
-    amount:advance,
-    payment_method:'cash',
-    note:type+' advance'
-   });
+   const {error:pe}=await db.from('payments').insert({booking_id:booking.id,amount:advance,payment_method:'Cash',note:type+' advance'});
    if(pe)throw pe;
   }
-
-  const {error:re}=await db.from('rooms')
-   .update({status:type==='Walk-in'?'occupied':'reserved'})
-   .eq('id',room_id);
-
+  const {error:re}=await db.from('rooms').update({status:type==='Walk-in'?'occupied':'reserved'}).eq('id',room_id);
   if(re)throw re;
-
-  await refreshAll();
-  alert(type==='Walk-in'?'Guest checked in successfully':'Booking saved successfully');
-
- }catch(e){
-  alert('Error: '+e.message);
- }
+  clearBookingForm();await refreshAll();
+  $('bookingMessage').textContent=type==='Walk-in'?'Walk-in checked in successfully.':'Advance booking saved successfully.';
+  alert(type==='Walk-in'?'Walk-in check-in completed.':'Advance booking saved.');
+ }catch(e){alert('Booking Error: '+e.message);}
 }
-
+function clearBookingForm(){
+ ['bGuestName','bGuestPhone','bGuestCnic','bGuestEmail','bTotal','bAdvance','bHourly'].forEach(id=>$(id).value='');
+ $('bGuest').value='';$('guestLookup').value='';$('bAdvance').value='0';$('bGrace').value='60';$('bType').value='Advance';
+ setDefaults();updateRoomOptions();
+}
 async function setBookingStatus(id,status){
  try{
-  const {data:booking,error:be}=await db.from('bookings').select('room_id').eq('id',id).single();
-  if(be)throw be;
-  const {error}=await db.from('bookings').update({status}).eq('id',id);
-  if(error)throw error;
-  if(status==='checked_in')await db.from('rooms').update({status:'occupied'}).eq('id',booking.room_id);
-  if(status==='checked_out'||status==='cancelled')await db.from('rooms').update({status:'vacant'}).eq('id',booking.room_id);
+  const b=bookings.find(x=>x.id===id);if(!b)throw Error('Booking not found.');
+  if(status==='checked_in'){
+   const {error}=await db.from('bookings').update({status,actual_check_in:new Date().toISOString()}).eq('id',id);
+   if(error)throw error;
+   const {error:re}=await db.from('rooms').update({status:'occupied'}).eq('id',b.room_id);
+   if(re)throw re;
+  }else if(status==='checked_out'){
+   const actual=new Date(),scheduled=stamp(b.check_out,b.check_out_time||'12:00');
+   const grace=Number(b.grace_minutes??60);
+   const allowed=new Date(scheduled.getTime()+grace*60000);
+   let lateFee=0;
+   if(actual>allowed){
+    const hours=Math.ceil((actual-allowed)/3600000);
+    lateFee=hours*Number(b.hourly_rate||0);
+   }
+   const newTotal=Number(b.total_amount)+lateFee;
+   const {error}=await db.from('bookings').update({status,actual_check_out:actual.toISOString(),late_checkout_fee:lateFee,total_amount:newTotal}).eq('id',id);
+   if(error)throw error;
+   const {error:re}=await db.from('rooms').update({status:'vacant'}).eq('id',b.room_id);
+   if(re)throw re;
+   alert('Check-out completed. Late checkout charge: '+money(lateFee));
+  }else{
+   const {error}=await db.from('bookings').update({status}).eq('id',id);
+   if(error)throw error;
+   const stillOccupied=bookings.some(x=>x.id!==id&&x.room_id==b.room_id&&x.status==='checked_in');
+   if(!stillOccupied){
+    const {error:re}=await db.from('rooms').update({status:'vacant'}).eq('id',b.room_id);
+    if(re)throw re;
+   }
+  }
   await refreshAll();
- }catch(e){alert(e.message);}
+ }catch(e){alert('Status Error: '+e.message);}
 }
 function receipt(id){
  const b=bookings.find(x=>x.id===id);if(!b)return;
  const g=guests.find(x=>x.id===b.guest_id)||{};
  const paid=paidFor(id),balance=Number(b.total_amount)-paid;
  const w=window.open('','_blank');
- if(!w){alert('Allow pop-ups to print receipts.');return}
- w.document.write(`<html><head><title>Receipt ${esc(b.booking_no)}</title><style>body{font-family:Arial;padding:35px;color:#222}h1{color:#9b7a43}table{width:100%;border-collapse:collapse}td{padding:12px;border-bottom:1px solid #ddd}.total{font-weight:bold}</style></head><body>
- <h1>THE GREYSON</h1><h3>Suites & Hotel</h3><h2>Booking Receipt</h2>
- <p>Booking: ${esc(b.booking_no)}</p><p>Guest: ${esc(g.full_name)}</p><p>CNIC: ${esc(g.cnic||'')}</p><p>Mobile: ${esc(g.phone||'')}</p>
- <table><tr><td>Room</td><td>${esc(b.room_id)}</td></tr><tr><td>Check-in</td><td>${esc(b.check_in)}</td></tr><tr><td>Check-out</td><td>${esc(b.check_out)}</td></tr>
- <tr><td>Total</td><td>${money(b.total_amount)}</td></tr><tr><td>Paid</td><td>${money(paid)}</td></tr><tr class="total"><td>Balance</td><td>${money(balance)}</td></tr></table>
- <p>Thank you for choosing The Greyson Suites & Hotel.</p><button onclick="window.print()">Print / Save PDF</button></body></html>`);
+ if(!w){alert('Allow pop-ups to print receipt.');return}
+ w.document.write(`<!DOCTYPE html><html><head><title>Receipt ${esc(b.booking_no)}</title><style>
+ body{font-family:Arial;padding:30px;color:#222;max-width:750px;margin:auto}
+ h1{color:#947442;margin-bottom:3px}h3{margin-top:0}
+ table{width:100%;border-collapse:collapse;margin-top:20px}
+ td,th{padding:11px;border-bottom:1px solid #ddd;text-align:left}
+ .total{font-weight:bold;font-size:18px}.right{text-align:right}
+ button{padding:12px 22px;margin-top:20px}
+ @media print{button{display:none}}
+ </style></head><body>
+ <h1>THE GREYSON</h1><h3>Suites & Hotel</h3><h2>Guest Booking Receipt</h2>
+ <p><b>Booking No:</b> ${esc(b.booking_no)}</p>
+ <p><b>Guest:</b> ${esc(g.full_name)}</p>
+ <p><b>Mobile:</b> ${esc(g.phone)}</p>
+ <p><b>CNIC:</b> ${esc(g.cnic)}</p>
+ <p><b>Booking Type:</b> ${esc(b.booking_type||'Booking')}</p>
+ <table>
+ <tr><td>Room</td><td>${esc(b.room_id)}</td></tr>
+ <tr><td>Scheduled Check-in</td><td>${esc(b.check_in)} ${esc(b.check_in_time||'')}</td></tr>
+ <tr><td>Scheduled Check-out</td><td>${esc(b.check_out)} ${esc(b.check_out_time||'')}</td></tr>
+ <tr><td>Actual Check-in</td><td>${esc(b.actual_check_in||'Not checked in')}</td></tr>
+ <tr><td>Actual Check-out</td><td>${esc(b.actual_check_out||'Not checked out')}</td></tr>
+ <tr><td>Grace Period</td><td>${esc(b.grace_minutes??60)} minutes</td></tr>
+ <tr><td>Late Checkout Charges</td><td>${money(b.late_checkout_fee||0)}</td></tr>
+ <tr><td>Total Charges</td><td>${money(b.total_amount)}</td></tr>
+ <tr><td>Payments Received</td><td>${money(paid)}</td></tr>
+ <tr class="total"><td>Remaining Balance</td><td>${money(balance)}</td></tr>
+ </table>
+ <p>Thank you for choosing The Greyson Suites & Hotel.</p>
+ <button onclick="window.print()">Print / Save as PDF</button>
+ </body></html>`);
  w.document.close();
 }
 async function addPayment(){
  try{
   const booking_id=$('pBooking').value,amount=Number($('pAmount').value);
-  if(!booking_id||amount<=0)throw Error('Select a booking and enter a valid amount.');
-  const booking=bookings.find(b=>b.id===booking_id);
-  if(amount>Number(booking.total_amount)-paidFor(booking_id))throw Error('Payment is greater than remaining balance.');
+  if(!booking_id||amount<=0)throw Error('Select booking and valid payment amount.');
+  const b=bookings.find(x=>x.id===booking_id);
+  if(amount>Number(b.total_amount)-paidFor(booking_id))throw Error('Payment exceeds remaining balance.');
   const {error}=await db.from('payments').insert({booking_id,amount,payment_method:$('pMethod').value,note:$('pNote').value.trim()});
   if(error)throw error;
   $('pAmount').value='';$('pNote').value='';
@@ -456,17 +539,17 @@ async function addPayment(){
 function renderPayments(){
  $('paymentsTable').innerHTML=payments.map(p=>{
   const b=bookings.find(x=>x.id===p.booking_id);
-  return `<tr><td>${esc((p.created_at||'').slice(0,10))}</td><td>${esc(b?.booking_no||'')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)}</td><td>${esc(p.note)}</td></tr>`;
+  return `<tr><td>${esc((p.created_at||'').slice(0,10))}</td><td>${esc(b?.booking_no||'')}</td><td>${esc(guestName(b?.guest_id))}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)}</td><td>${esc(p.note)}</td></tr>`;
  }).join('');
 }
 async function addExpense(){
  try{
   const title=$('eTitle').value.trim(),amount=Number($('eAmount').value);
   if(!title||amount<=0)throw Error('Enter expense title and valid amount.');
-  const {error}=await db.from('expenses').insert({title,amount,category:$('eCategory').value,expense_date:$('eDate').value||new Date().toISOString().slice(0,10),note:$('eNote').value.trim()});
+  const {error}=await db.from('expenses').insert({title,amount,category:$('eCategory').value,expense_date:$('eDate').value||today(),note:$('eNote').value.trim()});
   if(error)throw error;
   ['eTitle','eAmount','eDate','eNote'].forEach(id=>$(id).value='');
-  await refreshAll();alert('Expense saved.');
+  $('eDate').value=today();await refreshAll();alert('Expense saved.');
  }catch(e){alert(e.message);}
 }
 function renderExpenses(){
@@ -474,6 +557,7 @@ function renderExpenses(){
 }
 function makeReport(){
  const from=$('rFrom').value,to=$('rTo').value;
+ if(from&&to&&from>to){alert('From date cannot be after To date.');return}
  const inRange=d=>(!from||d>=from)&&(!to||d<=to);
  const income=payments.filter(p=>inRange((p.created_at||'').slice(0,10))).reduce((s,p)=>s+Number(p.amount),0);
  const cost=expenses.filter(e=>inRange(e.expense_date)).reduce((s,e)=>s+Number(e.amount),0);
@@ -481,7 +565,7 @@ function makeReport(){
 }
 $('projectUrl').value=localStorage.getItem('greyson_url')||'';
 $('publishableKey').value=localStorage.getItem('greyson_key')||'';
-$('eDate').value=new Date().toISOString().slice(0,10);
+setDefaults();
 </script>
 </body>
 </html>
