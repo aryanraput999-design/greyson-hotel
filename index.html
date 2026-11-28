@@ -337,25 +337,85 @@ function renderBookings(){
   </div></td></tr>`;
  }).join('');
 }
+
 async function addBooking(){
  try{
-  const guest_id=$('bGuest').value,room_id=$('bRoom').value;
-  const check_in=$('bIn').value,check_out=$('bOut').value;
-  const total_amount=Number($('bTotal').value),advance=Number($('bAdvance').value||0);
-  if(!guest_id||!room_id||!check_in||!check_out||check_out<=check_in||total_amount<=0||advance<0||advance>total_amount)throw Error('Check all booking details and amounts.');
-  const conflict=bookings.some(b=>b.room_id===room_id&&['booked','checked_in'].includes(b.status)&&check_in<b.check_out&&check_out>b.check_in);
-  if(conflict)throw Error('This room already has a booking during those dates.');
-  const booking_no='GR-'+Date.now().toString().slice(-9);
-  const {data,error}=await db.from('bookings').insert({booking_no,guest_id,room_id,check_in,check_out,total_amount,advance,status:'booked'}).select().single();
-  if(error)throw error;
-  if(advance>0){
-   const {error:payError}=await db.from('payments').insert({booking_id:data.id,amount:advance,payment_method:'cash',note:'Booking advance'});
-   if(payError)throw payError;
+  const selected=$('bGuest').value;
+  let guest_id=selected;
+
+  if(!selected){
+   const full_name=$('bGuestName').value.trim();
+   const phone=$('bGuestPhone').value.trim();
+   const cnic=$('bGuestCnic').value.trim();
+   const email=$('bGuestEmail').value.trim();
+
+   if(!full_name||!phone||!cnic)
+    throw Error('Guest name, mobile and CNIC required');
+
+   const {data,error}=await db.from('guests')
+    .insert({full_name,phone,cnic,email})
+    .select().single();
+
+   if(error)throw error;
+   guest_id=data.id;
   }
-  $('bTotal').value='';$('bAdvance').value='0';
-  await refreshAll();alert('Booking created: '+booking_no);
- }catch(e){alert(e.message);}
+
+  const room_id=$('bRoom').value;
+  const check_in=$('bIn').value;
+  const check_out=$('bOut').value;
+  const total_amount=Number($('bTotal').value);
+  const advance=Number($('bAdvance').value||0);
+  const type=$('bType').value;
+
+  if(!room_id||!check_in||!check_out||check_out<=check_in)
+   throw Error('Select room and valid dates');
+
+  if(total_amount<=0||advance<0||advance>total_amount)
+   throw Error('Check total and advance amount');
+
+  const conflict=bookings.some(b=>
+   b.room_id===room_id&&
+   ['booked','checked_in'].includes(b.status)&&
+   check_in<b.check_out&&check_out>b.check_in
+  );
+
+  if(conflict)throw Error('Room is already booked');
+
+  const booking_no='GR-'+Date.now();
+  const status=type==='Walk-in'?'checked_in':'booked';
+
+  const {data:booking,error}=await db.from('bookings')
+   .insert({
+    booking_no,guest_id,room_id,check_in,check_out,
+    total_amount,advance,status
+   }).select().single();
+
+  if(error)throw error;
+
+  if(advance>0){
+   const {error:pe}=await db.from('payments').insert({
+    booking_id:booking.id,
+    amount:advance,
+    payment_method:'cash',
+    note:type+' advance'
+   });
+   if(pe)throw pe;
+  }
+
+  const {error:re}=await db.from('rooms')
+   .update({status:type==='Walk-in'?'occupied':'reserved'})
+   .eq('id',room_id);
+
+  if(re)throw re;
+
+  await refreshAll();
+  alert(type==='Walk-in'?'Guest checked in successfully':'Booking saved successfully');
+
+ }catch(e){
+  alert('Error: '+e.message);
+ }
 }
+
 async function setBookingStatus(id,status){
  try{
   const {data:booking,error:be}=await db.from('bookings').select('room_id').eq('id',id).single();
