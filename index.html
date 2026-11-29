@@ -6,77 +6,303 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Greyson Suites & Hotel | Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
 <style>
-:root{--bg:#0a1119;--panel:#14212c;--panel2:#1b2c38;--gold:#c9a66b;--gold2:#ead1a2;--text:#f4f1eb;--muted:#9aabb6;--line:#30414c;--green:#48b78a;--red:#df7777;--blue:#83b6df}
+:root{
+ --bg:#f4f8f7;
+ --surface:#ffffff;
+ --surface2:#f0f6f4;
+ --primary:#008f78;
+ --primary-dark:#00745f;
+ --primary-light:#dff5ef;
+ --accent:#00ad91;
+ --text:#18332f;
+ --muted:#657b76;
+ --line:#dce9e5;
+ --green:#16865f;
+ --green-bg:#e1f5eb;
+ --red:#c44747;
+ --red-bg:#fdeaea;
+ --orange:#bd791e;
+ --orange-bg:#fff2dc;
+ --blue:#3476ad;
+ --blue-bg:#e7f1fb;
+ --shadow:0 8px 28px rgba(20,75,63,.07);
+ --shadow-hover:0 14px 34px rgba(20,75,63,.13);
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#172735 0,#0a1119 55%);color:var(--text);font-family:'DM Sans',sans-serif}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:'DM Sans',sans-serif;
+ -webkit-font-smoothing:antialiased;
+}
 button,input,select,textarea{font:inherit}
-button{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#18232c;border:0;padding:10px 14px;border-radius:9px;font-weight:700;cursor:pointer;margin:2px}
-button:hover{filter:brightness(1.1)}
-button.secondary{background:#263b49;color:#eaf0f3;border:1px solid #405461}
-button.danger{background:#793b42;color:white}
-button.success{background:#24694f;color:white}
-button:disabled{opacity:.5}
-input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid var(--line);border-radius:9px;background:#0d1821;color:white;outline:none}
+button{
+ background:linear-gradient(135deg,#00a88c,#00836e);
+ color:white;
+ border:1px solid transparent;
+ padding:10px 15px;
+ border-radius:10px;
+ font-weight:700;
+ cursor:pointer;
+ margin:2px;
+ box-shadow:0 3px 9px rgba(0,143,120,.13);
+ transition:all .22s ease;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.04);box-shadow:0 7px 16px rgba(0,143,120,.2)}
+button:active{transform:scale(.98)}
+button.secondary{
+ background:#fff;
+ color:var(--primary-dark);
+ border:1px solid #c9e2db;
+ box-shadow:none;
+}
+button.secondary:hover{background:var(--primary-light);border-color:var(--primary)}
+button.danger{background:#c84e4e;color:white;box-shadow:none}
+button.success{background:#16865f;color:white}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input,select,textarea{
+ width:100%;
+ padding:12px 13px;
+ margin:6px 0 13px;
+ border:1px solid #d4e3de;
+ border-radius:10px;
+ background:#fff;
+ color:#18332f;
+ outline:none;
+ transition:border-color .2s,box-shadow .2s,background .2s;
+}
+input::placeholder,textarea::placeholder{color:#9aaba6}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--primary);
+ box-shadow:0 0 0 3px rgba(0,143,120,.12);
+ background:#fff;
+}
+input[readonly]{background:#f0f5f3;color:#526b64}
 textarea{min-height:75px;resize:vertical}
-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px}
-h1,h2,h3{color:var(--gold2);margin-top:0}
-h2{font-family:'Playfair Display';font-size:27px;margin-bottom:7px}
-h3{font-size:16px}
+label{font-size:11px;color:#55716a;font-weight:800;letter-spacing:.55px}
+h1,h2,h3{color:var(--text);margin-top:0}
+h2{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:7px}
+h3{font-size:16px;font-weight:800}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 .small{font-size:12px;color:var(--muted)}
-.login{min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 12%,#314657,#080d13)}
-.loginbox{width:100%;max-width:440px;background:#14232e;border:1px solid #9c8053;border-radius:22px;padding:28px;box-shadow:0 25px 90px #000a}
-.brandmark{width:58px;height:58px;border:1px solid var(--gold);border-radius:17px;display:grid;place-items:center;color:var(--gold2);font:28px 'Playfair Display';margin-bottom:16px}
-.brandname{font:30px 'Playfair Display';letter-spacing:2px;margin:0}
-.brandline{font-size:10px;letter-spacing:4px;color:var(--muted);margin:7px 0 20px}
+.login{
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ padding:18px;
+ background:
+ radial-gradient(circle at 15% 15%,rgba(0,168,140,.13),transparent 35%),
+ radial-gradient(circle at 90% 90%,rgba(0,143,120,.10),transparent 35%),
+ #f2f8f6;
+}
+.loginbox{
+ width:100%;
+ max-width:440px;
+ background:#fff;
+ border:1px solid #dcebe6;
+ border-radius:22px;
+ padding:30px;
+ box-shadow:0 22px 65px rgba(19,76,64,.12);
+ animation:riseIn .5s ease both;
+}
+.brandmark{
+ width:60px;height:60px;
+ background:linear-gradient(145deg,#00ad91,#007b67);
+ border-radius:17px;
+ display:grid;place-items:center;
+ color:white;
+ font:30px 'Playfair Display';
+ margin-bottom:17px;
+ box-shadow:0 8px 20px rgba(0,143,120,.2);
+}
+.brandname{font:30px 'Playfair Display';letter-spacing:2px;margin:0;color:#173c34}
+.brandline{font-size:10px;letter-spacing:4px;color:var(--primary);font-weight:800;margin:7px 0 20px}
 #app{display:none}
-header{background:#101b25ed;border-bottom:1px solid #66543a;padding:15px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-header h1{font:23px 'Playfair Display';margin:0}
+header{
+ background:rgba(255,255,255,.96);
+ backdrop-filter:blur(14px);
+ border-bottom:1px solid var(--line);
+ padding:14px 22px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;
+ position:sticky;top:0;z-index:5;
+ box-shadow:0 3px 14px rgba(20,75,63,.04);
+}
+header h1{font:23px 'Playfair Display';margin:0;color:var(--primary-dark)}
 .header-right{display:flex;align-items:center;gap:8px}
-.userpill{padding:8px 11px;background:#1d303c;border:1px solid var(--line);border-radius:25px;font-size:12px;color:var(--gold2)}
-nav{display:flex;gap:5px;padding:9px 15px;flex-wrap:wrap;background:#101a23;border-bottom:1px solid var(--line)}
-nav button{background:transparent;color:#b7c2c9;border:1px solid transparent;padding:9px 11px;font-size:12px}
-nav button.active{background:#293c49;color:var(--gold2);border-color:#88704c}
-main{max-width:1550px;margin:auto;padding:20px}
-.page{display:none}.page.active{display:block}
-.pagehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:15px 0}
-.card{background:linear-gradient(145deg,#1a2a36,#121e28);border:1px solid var(--line);padding:17px;border-radius:14px;margin-bottom:14px;box-shadow:0 12px 35px #0003}
-.metric-label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.7px}
-.metric{font-size:25px;color:var(--gold2);font-weight:700;margin-top:9px}
-.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.userpill{
+ padding:8px 12px;
+ background:var(--primary-light);
+ border:1px solid #c7e8de;
+ border-radius:25px;
+ font-size:12px;color:#006d59;font-weight:700;
+}
+nav{
+ display:flex;gap:5px;padding:9px 15px;flex-wrap:wrap;
+ background:#fff;border-bottom:1px solid var(--line);
+}
+nav button{
+ background:transparent;color:#58716b;
+ border:1px solid transparent;
+ padding:9px 12px;font-size:12px;
+ box-shadow:none;
+}
+nav button:hover{background:#edf7f4;color:var(--primary-dark);transform:none;box-shadow:none}
+nav button.active{
+ background:var(--primary-light);
+ color:var(--primary-dark);
+ border-color:#bde4d8;
+}
+main{max-width:1550px;margin:auto;padding:22px}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .28s ease}
+.pagehead{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;margin-bottom:17px;
+}
+.cards{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:13px;margin:15px 0;
+}
+.card{
+ background:#fff;
+ border:1px solid var(--line);
+ padding:18px;border-radius:15px;
+ margin-bottom:15px;
+ box-shadow:var(--shadow);
+ transition:transform .22s ease,box-shadow .22s ease;
+}
+.card:hover{box-shadow:var(--shadow-hover)}
+.metric-label{
+ font-size:10px;color:#6c8580;
+ font-weight:800;letter-spacing:.8px;
+}
+.metric{
+ font-size:26px;color:var(--primary-dark);
+ font-weight:800;margin-top:9px;
+}
+.formgrid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:10px;
+}
 .formgrid>div{min-width:0}
-.tablewrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:11px}
-table{width:100%;border-collapse:collapse;background:#14212b;min-width:650px}
-th,td{padding:11px;text-align:left;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
-th{color:var(--gold2);font-size:10px;text-transform:uppercase;letter-spacing:.7px;background:#1b2a35}
+.tablewrap{
+ overflow-x:auto;margin-top:12px;
+ border:1px solid var(--line);
+ border-radius:12px;background:#fff;
+}
+table{width:100%;border-collapse:collapse;background:#fff;min-width:650px}
+th,td{
+ padding:12px;text-align:left;
+ border-bottom:1px solid #e7efec;
+ font-size:12px;white-space:nowrap;
+ color:#304d45;
+}
+th{
+ color:#176b5b;font-size:10px;
+ text-transform:uppercase;letter-spacing:.7px;
+ background:#edf7f4;font-weight:800;
+}
+td{background:#fff}
+tr:hover td{background:#f7fbf9}
 tr:last-child td{border-bottom:0}
 .actions{display:flex;gap:5px;flex-wrap:wrap}
 .actions button{font-size:10px;padding:7px 9px}
-.roomgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-top:12px}
-.roomcard{background:linear-gradient(145deg,#1b2c38,#121d26);border:1px solid var(--line);border-radius:13px;padding:16px;cursor:pointer}
-.roomcard:hover{border-color:var(--gold);transform:translateY(-2px)}
+.roomgrid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
+ gap:13px;margin-top:12px;
+}
+.roomcard{
+ background:#fff;
+ border:1px solid var(--line);
+ border-radius:14px;padding:17px;
+ cursor:pointer;
+ box-shadow:0 4px 15px rgba(20,75,63,.045);
+ transition:all .23s ease;
+}
+.roomcard:hover{
+ border-color:#70cbb4;
+ transform:translateY(-3px);
+ box-shadow:var(--shadow-hover);
+}
 .roomtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.roomnumber{font:23px 'Playfair Display';color:var(--gold2)}
-.roomfloor{font-size:11px;color:var(--muted);margin:5px 0 12px}
-.roomprice{font-size:18px;font-weight:700;margin:8px 0;color:#f0e4d0}
-.pill{font-size:10px;font-weight:700;padding:5px 8px;border-radius:20px;background:#263943;text-transform:uppercase}
-.pill-vacant{color:#65d4a3;background:#1d4538}.pill-occupied{color:#f2b17d;background:#493426}.pill-reserved{color:#a9cbed;background:#263d53}.pill-maintenance{color:#f18a8a;background:#492b31}
-.notice{padding:15px;background:linear-gradient(110deg,#293e4b,#1a2934);border:1px solid #455763;border-radius:13px;margin:13px 0}
-.sectionnote{font-size:12px;color:var(--muted);margin:-2px 0 14px}
-.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
-.linkbtn{background:none;border:0;color:var(--gold2);text-decoration:underline}
-.modalback{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:12px;z-index:20;overflow:auto}
-.modalback.show{display:grid}
-.modal{width:100%;max-width:760px;max-height:94vh;overflow:auto;background:#14232e;border:1px solid #92794f;border-radius:18px;padding:20px;box-shadow:0 25px 90px #000b}
+.roomnumber{font:23px 'Playfair Display';color:var(--primary-dark)}
+.roomfloor{font-size:11px;color:#718780;margin:5px 0 12px}
+.roomprice{font-size:18px;font-weight:800;margin:8px 0;color:#254b41}
+.pill{
+ font-size:10px;font-weight:800;padding:5px 9px;
+ border-radius:20px;text-transform:uppercase;
+}
+.pill-vacant{color:#14764e;background:#e0f5e9}
+.pill-occupied{color:#a34b20;background:#fff0e4}
+.pill-reserved{color:#28679e;background:#e7f1fb}
+.pill-maintenance{color:#b23e3e;background:#fdeaea}
+.notice{
+ padding:16px;background:linear-gradient(110deg,#e3f6f0,#f2faf7);
+ border:1px solid #c9e8dd;border-radius:13px;margin:13px 0;
+ color:#185e4e;
+}
+.sectionnote{font-size:12px;color:#718780;margin:-2px 0 14px}
+.empty{padding:20px;text-align:center;color:#82958f;font-size:13px}
+.linkbtn{
+ background:none;border:0;color:var(--primary-dark);
+ text-decoration:underline;box-shadow:none;
+}
+.linkbtn:hover{background:var(--primary-light);box-shadow:none}
+.modalback{
+ position:fixed;inset:0;background:rgba(15,40,34,.52);
+ backdrop-filter:blur(4px);
+ display:none;place-items:center;padding:12px;
+ z-index:20;overflow:auto;
+}
+.modalback.show{display:grid;animation:fadeIn .2s ease}
+.modal{
+ width:100%;max-width:760px;max-height:94vh;overflow:auto;
+ background:#fff;border:1px solid #cce4db;
+ border-radius:18px;padding:21px;
+ box-shadow:0 25px 90px rgba(10,50,40,.2);
+ animation:riseIn .25s ease;
+}
 .modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.modalclose{background:#263b49;color:white}
-.checkrow{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.modalclose{background:#edf5f2;color:#345b50;box-shadow:none}
+.checkrow{display:flex;align-items:center;gap:8px;color:#627b73;font-size:12px}
 .checkrow input{width:17px;margin:0}
-.noticebar{padding:12px;border:1px solid #465763;background:#203541;border-radius:10px;margin:10px 0;font-size:12px}
-@media(max-width:650px){main{padding:11px}header{padding:12px}header h1{font-size:19px}nav{padding:7px;gap:3px}nav button{font-size:10px;padding:8px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:12px}.metric{font-size:20px}.modal{padding:14px}}
-@media print{body{background:white;color:black}header,nav,.no-print,button{display:none!important}main{padding:0}.card{background:white;color:black;border:1px solid #ccc;box-shadow:none}h1,h2,h3,.metric{color:#795c2d}}
+.noticebar{
+ padding:13px;border:1px solid #cce8dd;
+ background:#edf8f4;color:#24594d;
+ border-radius:10px;margin:10px 0;font-size:12px;
+}
+#configPanel{display:block}
+.hidden{display:none!important}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){
+ main{padding:12px}
+ header{padding:12px}
+ header h1{font-size:19px}
+ nav{padding:7px;gap:3px}
+ nav button{font-size:10px;padding:8px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{padding:13px}
+ .metric{font-size:20px}
+ .modal{padding:14px}
+ .loginbox{padding:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media print{
+ body{background:white;color:black}
+ header,nav,.no-print,button{display:none!important}
+ main{padding:0}
+ .card{background:white;color:black;border:1px solid #ccc;box-shadow:none}
+ h1,h2,h3,.metric{color:#176b5b}
+}
 </style>
 </head>
 <body>
@@ -465,7 +691,7 @@ async function setBookingStatus(id,status){
  if(status==='checked_in'){let r=await db.from('rooms').update({status:'occupied'}).eq('id',b.room_id);if(r.error)throw r.error}
  else{
   let other=bookings.some(x=>String(x.id)!==String(id)&&String(x.room_id)===String(b.room_id)&&['booked','checked_in'].includes(x.status));
-  if(!other){let r=await db.from('rooms').update({status:status==='cancelled'?'vacant':'vacant'}).eq('id',b.room_id);if(r.error)throw r.error}
+  if(!other){let r=await db.from('rooms').update({status:'vacant'}).eq('id',b.room_id);if(r.error)throw r.error}
  }
  await refreshAll();if(status==='checked_out')alert('Checkout complete. Late fee: '+money(update.late_checkout_fee||0));
  }catch(e){alert(e.message)}
@@ -474,7 +700,7 @@ function receipt(id){
  let b=bookings.find(x=>String(x.id)===String(id));if(!b)return;
  let g=guests.find(x=>String(x.id)===String(b.guest_id))||{},paid=paidFor(id),w=window.open('','_blank');
  if(!w)return alert('Allow pop-ups to print receipt.');
- w.document.write(`<html><head><title>Greyson Receipt</title><style>body{font:14px Arial;padding:30px;max-width:700px;margin:auto}h1{color:#927344}table{width:100%;border-collapse:collapse}td{padding:12px;border-bottom:1px solid #ddd}button{padding:12px}@media print{button{display:none}}</style></head><body><h1>THE GREYSON</h1><h3>SUITES & HOTEL</h3><p>Booking Receipt</p><p><b>Booking:</b> ${esc(b.booking_no)}</p><p><b>Guest:</b> ${esc(g.full_name)}</p><p><b>Mobile:</b> ${esc(g.phone)}</p><p><b>CNIC:</b> ${esc(g.cnic)}</p><table><tr><td>Room</td><td>${esc(b.room_id)}</td></tr><tr><td>Check-in</td><td>${esc(b.check_in)} ${esc(b.check_in_time)}</td></tr><tr><td>Check-out</td><td>${esc(b.check_out)} ${esc(b.check_out_time)}</td></tr><tr><td>Total charges</td><td>${money(b.total_amount)}</td></tr><tr><td>Paid</td><td>${money(paid)}</td></tr><tr><td>Balance</td><td>${money(Number(b.total_amount)-paid)}</td></tr></table><p>Contact: 03158480128</p><button onclick="window.print()">Print / Save PDF</button></body></html>`);
+ w.document.write(`<html><head><title>Greyson Receipt</title><style>body{font:14px Arial;padding:30px;max-width:700px;margin:auto;color:#18332f}h1{color:#008f78}table{width:100%;border-collapse:collapse}td{padding:12px;border-bottom:1px solid #ddd}button{padding:12px;background:#008f78;color:white;border:0;border-radius:7px}@media print{button{display:none}}</style></head><body><h1>THE GREYSON</h1><h3>SUITES & HOTEL</h3><p>Booking Receipt</p><p><b>Booking:</b> ${esc(b.booking_no)}</p><p><b>Guest:</b> ${esc(g.full_name)}</p><p><b>Mobile:</b> ${esc(g.phone)}</p><p><b>CNIC:</b> ${esc(g.cnic)}</p><table><tr><td>Room</td><td>${esc(b.room_id)}</td></tr><tr><td>Check-in</td><td>${esc(b.check_in)} ${esc(b.check_in_time)}</td></tr><tr><td>Check-out</td><td>${esc(b.check_out)} ${esc(b.check_out_time)}</td></tr><tr><td>Total charges</td><td>${money(b.total_amount)}</td></tr><tr><td>Paid</td><td>${money(paid)}</td></tr><tr><td>Balance</td><td>${money(Number(b.total_amount)-paid)}</td></tr></table><p>Contact: 03158480128</p><button onclick="window.print()">Print / Save PDF</button></body></html>`);
  w.document.close();
 }
 function openBookingWhatsApp(id){
