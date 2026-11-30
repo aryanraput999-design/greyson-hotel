@@ -5,1112 +5,350 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Greyson Suites & Hotel | Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{
---bg:#101b1b;--panel:#182727;--panel2:#203333;--line:#304747;
---text:#edf3ed;--muted:#9aadaa;--gold:#d4b477;--gold2:#efd6a0;
---green:#63b99a;--red:#df7777;--blue:#79a9d7;--orange:#d9a45e;
---shadow:0 12px 35px #0004;--radius:16px
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.muted{color:var(--muted)}
-.gold{color:var(--gold)}
-h1,h2,h3{margin:0}
-h1,h2,.brand-name{font-family:'Playfair Display',serif}
-button:disabled{opacity:.5;cursor:not-allowed}
-#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 15%,#31534a 0,#142323 45%,#0d1717 100%)}
-.login-card{width:100%;max-width:430px;background:#172727;border:1px solid #49645a;border-radius:22px;padding:35px;box-shadow:var(--shadow)}
-.login-logo{width:64px;height:64px;border:1px solid var(--gold);border-radius:18px;display:grid;place-items:center;color:var(--gold);font-family:'Playfair Display';font-size:30px;margin:0 auto 18px}
-.login-card h1{text-align:center;font-size:29px}
-.login-sub{text-align:center;color:var(--muted);margin:8px 0 28px;font-size:13px}
-.field{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}
-.field label{font-size:12px;color:var(--muted);font-weight:700}
-.field input,.field select,.field textarea,.filter-input{
-width:100%;background:#102020;color:var(--text);border:1px solid var(--line);
-border-radius:10px;padding:12px;outline:none;min-width:0
-}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
-.field textarea{min-height:80px;resize:vertical}
-.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;transition:.2s}
-.btn-primary{background:var(--gold);color:#182321}
-.btn-primary:hover{background:var(--gold2)}
-.btn-secondary{background:#304747;color:var(--text);border:1px solid #49615e}
-.btn-danger{background:#633b3b;color:#ffe1e1}
-.btn-success{background:#285a49;color:#d7ffec}
-.btn-small{padding:7px 10px;font-size:12px}
-.full{width:100%}
-#loginError{color:#ff9999;font-size:13px;margin-top:12px}
-#app{min-height:100vh}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:250px;background:#142323;border-right:1px solid var(--line);padding:22px 15px;overflow-y:auto;z-index:20}
-.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 25px;border-bottom:1px solid var(--line);margin-bottom:20px}
-.brand-mark{width:43px;height:43px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-family:'Playfair Display';font-size:23px}
-.brand-name{font-size:19px;line-height:1.15}
-.brand small{display:block;color:var(--muted);font:10px 'DM Sans';letter-spacing:2px;margin-top:5px}
-.nav-label{font-size:10px;color:#829894;letter-spacing:1.8px;font-weight:800;padding:13px 10px 8px}
-.nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;margin:3px 0;background:transparent;border:0;border-radius:10px;color:#b8c9c3;text-align:left;font-weight:600;font-size:13px}
-.nav-btn:hover,.nav-btn.active{background:#29413c;color:var(--gold2)}
-.nav-icon{width:20px;text-align:center;font-size:16px}
-.sidebar-bottom{border-top:1px solid var(--line);margin-top:25px;padding-top:15px}
-.main{margin-left:250px;min-height:100vh}
-.topbar{height:76px;position:sticky;top:0;z-index:10;background:#142323ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
-.top-title{font-size:20px;font-weight:700}
-.top-right{display:flex;align-items:center;gap:14px}
-.user-chip{border:1px solid var(--line);border-radius:30px;padding:8px 13px;font-size:12px;color:var(--gold2)}
-.content{padding:28px;max-width:1600px;margin:auto}
-.page{display:none}
-.page.active{display:block}
-.page-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:23px}
-.page-heading h1{font-size:27px}
-.page-heading p{margin:7px 0 0;color:var(--muted);font-size:13px}
-.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
-.stat-card{background:linear-gradient(145deg,#203633,#182929);border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0}
-.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
-.stat-icon{width:35px;height:35px;border-radius:11px;background:#365147;display:grid;place-items:center;color:var(--gold);font-size:17px}
-.stat-value{font-size:27px;font-weight:800;margin-top:14px;overflow-wrap:anywhere}
-.stat-note{font-size:11px;color:var(--muted);margin-top:5px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px;min-width:0}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}
-.panel-head h3{font-size:16px}
-.panel-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
-.table-wrap{width:100%;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th{text-align:left;color:#9eb1aa;font-size:11px;text-transform:uppercase;letter-spacing:.7px;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:13px 10px;border-bottom:1px solid #2a3d3b;font-size:12px;vertical-align:middle}
-tr:last-child td{border-bottom:0}
-.empty{text-align:center;padding:28px;color:var(--muted);font-size:13px}
-.status{display:inline-flex;align-items:center;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:800;white-space:nowrap}
-.status-available,.status-vacant,.status-paid,.status-clean{background:#244b3e;color:#9ce0bd}
-.status-occupied,.status-confirmed,.status-active{background:#4a4330;color:#f1d18b}
-.status-reserved,.status-pending{background:#344c60;color:#acd4f7}
-.status-maintenance,.status-cancelled,.status-overdue{background:#593838;color:#ffb3b3}
-.status-dirty,.status-no-show{background:#57432f;color:#f0bd83}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:15px}
-.toolbar input,.toolbar select{background:#102020;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:130px}
-.room-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
-.room-card{background:#203432;border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;transition:.2s}
-.room-card:hover{border-color:var(--gold);transform:translateY(-2px)}
-.room-number{font-size:20px;font-weight:800}
-.room-meta{font-size:11px;color:var(--muted);margin:7px 0 13px}
-.room-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
-.form-grid .span-2{grid-column:span 2}
-.modal-backdrop{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:center;justify-content:center;padding:15px}
-.modal-backdrop.show{display:flex}
-.modal{background:#192b2a;border:1px solid #49615a;border-radius:18px;width:100%;max-width:700px;max-height:90vh;overflow:auto;padding:23px;box-shadow:var(--shadow)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.modal-head h2{font-size:21px}
-.close-btn{background:#304747;border:0;color:white;border-radius:8px;padding:7px 11px}
-.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap}
-.toast{position:fixed;right:20px;bottom:20px;z-index:100;background:#29463d;border:1px solid #5c8b72;color:#e8fff0;padding:13px 18px;border-radius:12px;box-shadow:var(--shadow);display:none;max-width:calc(100% - 40px);font-size:13px}
-.toast.show{display:block}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.calendar-day{background:#203432;border:1px solid var(--line);border-radius:8px;min-height:75px;padding:7px;font-size:11px}
-.calendar-day.today{border-color:var(--gold)}
-.calendar-day.muted-day{opacity:.35}
-.calendar-booking{background:#365b4e;border-radius:5px;padding:3px 5px;margin-top:4px;font-size:9px;overflow:hidden}
-.mobile-menu{display:none}
-@media(max-width:1100px){
-.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:760px){
-.sidebar{transform:translateX(-100%);transition:.25s;width:260px}
-.sidebar.open{transform:translateX(0)}
-.main{margin-left:0}
-.mobile-menu{display:inline-flex}
-.topbar{height:65px;padding:0 15px}
-.content{padding:17px 13px}
-.panel-grid{grid-template-columns:1fr}
-.room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.page-heading h1{font-size:23px}
-.user-chip{display:none}
-}
-@media(max-width:430px){
-.stats-grid{gap:9px}
-.stat-card{padding:13px}
-.stat-value{font-size:22px}
-.room-grid{grid-template-columns:1fr 1fr}
-.form-grid{grid-template-columns:1fr}
-.form-grid .span-2{grid-column:span 1}
-.login-card{padding:25px 20px}
-}
+:root{--bg:#142321;--surface:#1d302d;--surface2:#263b37;--primary:#42b99a;--accent:#d7b978;--text:#edf3ed;--muted:#a3b8ae;--line:#3a514a;--green:#58c995;--red:#ed7777;--orange:#e5ad62;--blue:#7cb9e8;--shadow:0 8px 28px rgba(0,0,0,.18)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}button{background:linear-gradient(135deg,#319d80,#247b69);color:#fff;border:1px solid transparent;padding:10px 15px;border-radius:10px;font-weight:700;cursor:pointer;margin:2px;box-shadow:0 3px 9px rgba(49,157,128,.16);transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}button.secondary{background:#30443e;color:#e2c98f;border:1px solid #52685d;box-shadow:none}button.danger{background:#a9434b;color:white;box-shadow:none}button.success{background:#287e5c;color:white}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input,select,textarea{width:100%;padding:12px 13px;margin:6px 0 13px;border:1px solid #455d54;border-radius:10px;background:#20332f;color:#edf3ed;outline:none}input::placeholder,textarea::placeholder{color:#8fa59a}input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(66,185,154,.14)}input[readonly]{background:#2a3d37;color:#b7c9bf}select option{background:#20332f;color:#edf3ed}textarea{min-height:75px;resize:vertical}label{font-size:11px;color:#c0d0c6;font-weight:800;letter-spacing:.55px}
+h1,h2,h3{color:var(--text);margin-top:0}h2{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:7px;color:#e4ca91}h3{font-size:16px;font-weight:800;color:#e4ca91}hr{border:0;border-top:1px solid var(--line);margin:22px 0}.small{font-size:12px;color:var(--muted)}
+.login{min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 15% 15%,rgba(66,185,154,.16),transparent 35%),radial-gradient(circle at 90% 90%,rgba(215,185,120,.10),transparent 35%),#101d1b}
+.loginbox{width:100%;max-width:440px;background:#1d302d;border:1px solid #455c50;border-radius:22px;padding:30px;box-shadow:0 22px 65px rgba(0,0,0,.35);animation:riseIn .5s ease both}
+.brandmark{width:60px;height:60px;background:linear-gradient(145deg,#d7b978,#9c7e47);border-radius:17px;display:grid;place-items:center;color:#17231f;font:30px 'Playfair Display';margin-bottom:17px}.brandname{font:30px 'Playfair Display';letter-spacing:2px;margin:0;color:#f0dfb5}.brandline{font-size:10px;letter-spacing:4px;color:var(--primary);font-weight:800;margin:7px 0 20px}#app{display:none}
+header{background:rgba(25,43,39,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px rgba(0,0,0,.16)}header h1{font:23px 'Playfair Display';margin:0;color:#e2c58a}.header-right{display:flex;align-items:center;gap:8px}.userpill{padding:8px 12px;background:#294a40;border:1px solid #527565;border-radius:25px;font-size:12px;color:#bce5d1;font-weight:700}
+nav{display:flex;gap:5px;padding:9px 15px;flex-wrap:wrap;background:#1a2b27;border-bottom:1px solid var(--line)}nav button{background:transparent;color:#b4c6bc;border:1px solid transparent;padding:9px 12px;font-size:12px;box-shadow:none}nav button:hover{background:#2a443b;color:#e7d19f;transform:none;box-shadow:none}nav button.active{background:#294a40;color:#e6d09c;border-color:#607d68}
+main{max-width:1550px;margin:auto;padding:22px}.page{display:none}.page.active{display:block;animation:fadeIn .28s ease}.pagehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:13px;margin:15px 0}.card{background:var(--surface);border:1px solid var(--line);padding:18px;border-radius:15px;margin-bottom:15px;box-shadow:var(--shadow);transition:.22s}.card:hover{box-shadow:0 14px 34px rgba(0,0,0,.28)}.metric-label{font-size:10px;color:#a8bdb1;font-weight:800;letter-spacing:.8px}.metric{font-size:26px;color:#e1c58a;font-weight:800;margin-top:9px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.formgrid>div{min-width:0}.tablewrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#1d302d}table{width:100%;border-collapse:collapse;background:#1d302d;min-width:650px}th,td{padding:12px;text-align:left;border-bottom:1px solid #354b43;font-size:12px;white-space:nowrap;color:#d5e1d9}th{color:#e2ca94;font-size:10px;text-transform:uppercase;letter-spacing:.7px;background:#2a4039;font-weight:800}td{background:#1d302d}tr:hover td{background:#263c35}tr:last-child td{border-bottom:0}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{font-size:10px;padding:7px 9px}
+.roomgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:13px;margin-top:12px}.roomcard{background:#20342f;border:1px solid #40594e;border-radius:14px;padding:17px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.12);transition:.23s}.roomcard:hover{border-color:#66b99a;transform:translateY(-3px);box-shadow:var(--shadow)}.roomtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.roomnumber{font:23px 'Playfair Display';color:#e3c78e}.roomfloor{font-size:11px;color:#a5b9ae;margin:5px 0 12px}.roomprice{font-size:18px;font-weight:800;margin:8px 0;color:#d8e6dc}.pill{font-size:10px;font-weight:800;padding:5px 9px;border-radius:20px;text-transform:uppercase}.pill-vacant{color:#8be0b4;background:#244b3b}.pill-occupied{color:#ffc18b;background:#513b2c}.pill-reserved{color:#9dcefa;background:#293f52}.pill-maintenance{color:#ffaaaa;background:#512e32}
+.notice{padding:16px;background:linear-gradient(110deg,#29483d,#263b35);border:1px solid #526f5e;border-radius:13px;margin:13px 0;color:#e2d2a8}.sectionnote{font-size:12px;color:#9fb3a8;margin:-2px 0 14px}.empty{padding:20px;text-align:center;color:#9aada2;font-size:13px}.linkbtn{background:none;border:0;color:#d8bd83;text-decoration:underline;box-shadow:none}.linkbtn:hover{background:#29463c;box-shadow:none}
+.modalback{position:fixed;inset:0;background:rgba(3,12,10,.76);backdrop-filter:blur(4px);display:none;place-items:center;padding:12px;z-index:20;overflow:auto}.modalback.show{display:grid;animation:fadeIn .2s ease}.modal{width:100%;max-width:760px;max-height:94vh;overflow:auto;background:#1d302d;border:1px solid #526b5c;border-radius:18px;padding:21px;box-shadow:0 25px 90px rgba(0,0,0,.48);animation:riseIn .25s ease}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.modalclose{background:#344b41;color:#e4d2a4;box-shadow:none}.checkrow{display:flex;align-items:center;gap:8px;color:#b5c6bb;font-size:12px}.checkrow input{width:17px;margin:0}.noticebar{padding:13px;border:1px solid #526f5e;background:#29483d;color:#d8e6dc;border-radius:10px;margin:10px 0;font-size:12px}#configPanel{display:block}.hidden{display:none!important}
+.confirmation{background:linear-gradient(145deg,#1c332e,#243d35);border:1px solid #63836d;border-radius:16px;padding:20px}.confirm-top{text-align:center;padding:12px 5px 20px}.confirm-check{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:#285b45;color:#8ce2b4;font-size:32px;border:1px solid #68a783}.confirm-title{font:26px 'Playfair Display';color:#e8d29e;margin:0 0 5px}.confirm-no{font-weight:800;color:#8bd8bd;letter-spacing:1px}.confirm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.confirm-item{background:#20352f;border:1px solid #40594e;border-radius:10px;padding:12px;min-width:0}.confirm-item small{display:block;color:#a3b8ae;font-size:10px;font-weight:800;letter-spacing:.6px;margin-bottom:5px}.confirm-item strong{font-size:13px;overflow-wrap:anywhere}.confirm-total{background:#2a493d;border:1px solid #64816b;border-radius:12px;padding:14px;margin:15px 0}.confirm-total-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px}.confirm-total-row.balance{border-top:1px solid #60796a;margin-top:5px;padding-top:12px;color:#f0d59b;font-weight:800}.confirm-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}.confirm-actions button{flex:1;min-width:130px}.confirm-contact{text-align:center;color:#b7c9bf;font-size:12px;margin-top:14px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){main{padding:12px}header{padding:12px}header h1{font-size:19px}nav{padding:7px;gap:3px}nav button{font-size:10px;padding:8px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:13px}.metric{font-size:20px}.modal{padding:14px}.loginbox{padding:23px}.confirm-grid{grid-template-columns:1fr 1fr}.confirm-title{font-size:22px}.confirm-actions button{min-width:100%}}
+@media(max-width:380px){.confirm-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{body{background:white;color:black}header,nav,.no-print,button{display:none!important}main{padding:0}.card{background:white;color:black;border:1px solid #ccc;box-shadow:none}h1,h2,h3,.metric{color:#176b5b}}
 </style>
 </head>
 <body>
 
-<div id="loginScreen">
- <div class="login-card">
-  <div class="login-logo">G</div>
-  <h1>The Greyson</h1>
-  <div class="login-sub">SUITES & HOTEL · MANAGEMENT PORTAL</div>
-  <div class="field">
-   <label>Email Address</label>
-   <input id="loginEmail" type="email" placeholder="Enter your email" autocomplete="username">
+<div class="login" id="loginScreen">
+ <div class="loginbox">
+  <div class="brandmark">G</div><h1 class="brandname">THE GREYSON</h1><div class="brandline">SUITES & HOTEL</div>
+  <p class="small">Private Management Portal</p>
+  <button class="secondary" style="width:100%" onclick="toggleSettings()">⚙ DATABASE SETTINGS</button>
+  <div id="configPanel">
+   <label>SUPABASE PROJECT URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co">
+   <label>SUPABASE PUBLISHABLE KEY</label><input id="publishableKey" placeholder="sb_publishable_...">
+   <button style="width:100%" onclick="saveConfig()">Save Database Settings</button>
+   <p class="small">Use Publishable Key only. Never use service-role key here.</p>
   </div>
-  <div class="field">
-   <label>Password</label>
-   <input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password">
-  </div>
-  <button class="btn btn-primary full" id="loginButton" onclick="login()">Sign In</button>
-  <button class="btn btn-secondary full" style="margin-top:10px" onclick="forgotPassword()">Forgot Password?</button>
-  <div id="loginError"></div>
-  <div class="muted" style="font-size:10px;text-align:center;margin-top:20px">SECURE HOTEL MANAGEMENT SYSTEM</div>
+  <hr><label>ADMIN / STAFF EMAIL</label><input id="loginEmail" type="email" autocomplete="username">
+  <label>PASSWORD</label><input id="loginPassword" type="password" autocomplete="current-password">
+  <label class="checkrow"><input id="rememberEmail" type="checkbox"> Remember email on this device</label>
+  <button style="width:100%;padding:13px" onclick="login()">LOGIN TO DASHBOARD →</button>
+  <button class="linkbtn" onclick="forgotPassword()">Forgot Password?</button>
+  <p id="message" class="small"></p>
  </div>
 </div>
 
-<div id="app" class="hidden">
- <aside class="sidebar" id="sidebar">
-  <div class="brand">
-   <div class="brand-mark">G</div>
-   <div><div class="brand-name">The Greyson</div><small>SUITES & HOTEL</small></div>
-  </div>
+<div id="app">
+<header><div><h1>THE GREYSON</h1><div class="small">SUITES & HOTEL · MANAGEMENT</div></div><div class="header-right"><span id="userLabel" class="userpill"></span><button class="secondary" onclick="logout()">Logout</button></div></header>
+<nav>
+<button class="active" onclick="page('dashboard',this)">⌂ Dashboard</button><button onclick="page('rooms',this)">▦ Rooms</button><button onclick="page('guests',this)">♙ Guests</button><button onclick="page('bookings',this)">▤ Reception</button><button onclick="page('payments',this)">₹ Payments</button><button onclick="page('expenses',this)">↗ Expenses</button><button onclick="page('inventory',this)">▣ Inventory</button><button onclick="page('vendors',this)">♧ Vendors</button><button onclick="page('reports',this)">▥ Reports</button>
+</nav>
+<main>
 
-  <div class="nav-label">OVERVIEW</div>
-  <button class="nav-btn active" data-page="dashboard" onclick="goPage('dashboard')"><span class="nav-icon">▦</span>Dashboard</button>
-  <button class="nav-btn" data-page="calendar" onclick="goPage('calendar')"><span class="nav-icon">▦</span>Room Calendar</button>
+<section class="page active" id="dashboard">
+<div class="pagehead"><div><h2>Dashboard Overview</h2><p class="sectionnote">Hotel operations and financial overview.</p></div><button class="secondary" onclick="refreshAll()">↻ Refresh</button></div>
+<div class="cards">
+<div class="card"><div class="metric-label">TOTAL ROOMS</div><div class="metric" id="dRooms">0</div></div><div class="card"><div class="metric-label">OCCUPIED</div><div class="metric" id="dOccupied">0</div></div><div class="card"><div class="metric-label">RESERVED</div><div class="metric" id="dReserved">0</div></div><div class="card"><div class="metric-label">VACANT</div><div class="metric" id="dVacant">0</div></div><div class="card"><div class="metric-label">ACTIVE BOOKINGS</div><div class="metric" id="dBookings">0</div></div><div class="card"><div class="metric-label">GUEST RECORDS</div><div class="metric" id="dGuests">0</div></div><div class="card"><div class="metric-label">PAYMENTS RECEIVED</div><div class="metric" id="dIncome">PKR 0</div></div><div class="card"><div class="metric-label">REPEAT CUSTOMERS</div><div class="metric" id="dRepeat">0</div></div>
+</div>
+<div class="notice"><strong>THE GREYSON SUITES & HOTEL</strong><br><span class="small">Reception, guest records, inventory, vendors and financial reports.</span></div>
+<h3>Quick Actions</h3><div class="actions no-print"><button onclick="goPage('bookings')">＋ New Booking</button><button class="secondary" onclick="goPage('guests')">＋ Add Guest</button><button class="secondary" onclick="goPage('payments')">＋ Payment</button><button class="secondary" onclick="goPage('inventory')">＋ Inventory</button></div>
+<div class="card"><h3>Room Availability — Select a room for details</h3><div id="dashboardRooms" class="roomgrid"></div></div><div class="card"><h3>Most Repeated Customers</h3><div id="topCustomers"></div></div>
+</section>
 
-  <div class="nav-label">FRONT OFFICE</div>
-  <button class="nav-btn" data-page="rooms" onclick="goPage('rooms')"><span class="nav-icon">▣</span>Rooms</button>
-  <button class="nav-btn" data-page="guests" onclick="goPage('guests')"><span class="nav-icon">♙</span>Guests</button>
-  <button class="nav-btn" data-page="reception" onclick="goPage('reception')"><span class="nav-icon">▤</span>Reception & Bookings</button>
-  <button class="nav-btn" data-page="payments" onclick="goPage('payments')"><span class="nav-icon">◈</span>Payments & Ledger</button>
+<section class="page" id="rooms">
+<div class="pagehead"><div><h2>Room Management</h2><p class="sectionnote">Tap any room card to see guest details, booking history and room inventory.</p></div></div>
+<div id="roomsGrid" class="roomgrid"></div><div class="card"><h3>Room Rate & Status Controls</h3><div class="tablewrap"><table><thead><tr><th>Room</th><th>Floor</th><th>Status</th><th>Daily Rate</th><th>Update</th></tr></thead><tbody id="roomsTable"></tbody></table></div></div>
+</section>
 
-  <div class="nav-label">OPERATIONS</div>
-  <button class="nav-btn" data-page="housekeeping" onclick="goPage('housekeeping')"><span class="nav-icon">✧</span>Housekeeping</button>
-  <button class="nav-btn" data-page="inventory" onclick="goPage('inventory')"><span class="nav-icon">▧</span>Room Inventory</button>
-  <button class="nav-btn" data-page="maintenance" onclick="goPage('maintenance')"><span class="nav-icon">⚒</span>Maintenance</button>
+<section class="page" id="guests">
+<div class="pagehead"><div><h2>Guest Management</h2><p class="sectionnote">Complete customer history, repeat visits and customer statements.</p></div></div>
+<div class="card"><h3>＋ Register Guest</h3><div class="formgrid"><div><label>FULL NAME *</label><input id="gName"></div><div><label>MOBILE *</label><input id="gPhone"></div><div><label>CNIC *</label><input id="gCnic"></div><div><label>EMAIL</label><input id="gEmail"></div></div><button onclick="addGuest()">Save Guest</button></div>
+<div class="card"><h3>Guest Records</h3><input id="guestSearch" placeholder="Search name, CNIC or mobile" oninput="renderGuests()"><div class="tablewrap"><table><thead><tr><th>Name</th><th>CNIC</th><th>Mobile</th><th>Visits</th><th>Total Spent</th><th>Actions</th></tr></thead><tbody id="guestsTable"></tbody></table></div></div><div class="card"><h3>Most Repeated Customers</h3><div id="guestRanking"></div></div>
+</section>
 
-  <div class="nav-label">ACCOUNTS</div>
-  <button class="nav-btn" data-page="expenses" onclick="goPage('expenses')"><span class="nav-icon">↗</span>Expenses</button>
-  <button class="nav-btn" data-page="vendors" onclick="goPage('vendors')"><span class="nav-icon">▥</span>Vendors & Purchases</button>
-  <button class="nav-btn" data-page="investment" onclick="goPage('investment')"><span class="nav-icon">◆</span>Investment</button>
-  <button class="nav-btn" data-page="reports" onclick="goPage('reports')"><span class="nav-icon">▤</span>Reports & Analytics</button>
+<section class="page" id="bookings">
+<div class="pagehead"><div><h2>Reception & Bookings</h2><p class="sectionnote">Reservations, walk-ins, check-in and check-out.</p></div></div>
+<div class="card"><h3>Guest Information</h3><label>FIND EXISTING GUEST</label><input id="guestLookup" placeholder="Search guest" oninput="filterGuestOptions()"><select id="bGuest" onchange="selectGuest()"><option value="">New guest</option></select>
+<div class="formgrid"><div><label>GUEST NAME *</label><input id="bGuestName"></div><div><label>MOBILE *</label><input id="bGuestPhone"></div><div><label>CNIC *</label><input id="bGuestCnic"></div><div><label>EMAIL</label><input id="bGuestEmail"></div></div>
+<hr><h3>Booking Information</h3><div class="formgrid">
+<div><label>BOOKING TYPE</label><select id="bType" onchange="bookingTypeChanged()"><option>Advance</option><option>Walk-in</option></select></div><div><label>ROOM</label><select id="bRoom"></select></div><div><label>CHECK-IN DATE</label><input id="bIn" type="date" onchange="calculateQuote();updateRoomOptions()"></div><div><label>CHECK-IN TIME</label><input id="bInTime" type="time"></div><div><label>CHECK-OUT DATE</label><input id="bOut" type="date" onchange="calculateQuote();updateRoomOptions()"></div><div><label>CHECK-OUT TIME</label><input id="bOutTime" type="time"></div><div><label>DAILY RATE (PKR)</label><input id="bRate" type="number" oninput="calculateQuote()"></div><div><label>GRACE MINUTES</label><input id="bGrace" type="number" value="60"></div><div><label>LATE CHECKOUT RATE / HOUR</label><input id="bHourly" type="number" value="0"></div><div><label>ESTIMATED NIGHTS</label><input id="bNights" readonly></div><div><label>TOTAL RENT (PKR)</label><input id="bTotal" type="number"></div><div><label>ADVANCE (PKR)</label><input id="bAdvance" type="number" value="0"></div>
+</div><button onclick="addBooking()">Save Booking / Check-in</button><button class="secondary" onclick="clearBookingForm()">Clear Form</button><p id="bookingMessage" class="small"></p></div>
+<div class="card"><h3>Booking History</h3><input id="bookingSearch" placeholder="Search booking, guest, mobile or room" oninput="renderBookings()"><div class="tablewrap"><table><thead><tr><th>Booking</th><th>Guest</th><th>Mobile</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bookingsTable"></tbody></table></div></div>
+</section>
 
-  <div class="nav-label">SYSTEM</div>
-  <button class="nav-btn" data-page="staff" onclick="goPage('staff')"><span class="nav-icon">♧</span>Staff & Activity</button>
-  <button class="nav-btn" data-page="settings" onclick="goPage('settings')"><span class="nav-icon">⚙</span>Settings</button>
-  <div class="sidebar-bottom">
-   <button class="nav-btn" onclick="logout()"><span class="nav-icon">⇥</span>Logout</button>
-  </div>
- </aside>
+<section class="page" id="payments">
+<div class="pagehead"><div><h2>Payments</h2><p class="sectionnote">Record guest payments and track balances.</p></div></div>
+<div class="card"><h3>＋ Record Payment</h3><label>BOOKING</label><select id="pBooking"></select><div class="formgrid"><div><label>AMOUNT</label><input id="pAmount" type="number" min="1"></div><div><label>METHOD</label><select id="pMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></div><div><label>NOTE</label><input id="pNote"></div></div><button onclick="addPayment()">Save Payment</button></div>
+<div class="card"><h3>Payment History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Booking</th><th>Guest</th><th>Amount</th><th>Method</th><th>Note</th></tr></thead><tbody id="paymentsTable"></tbody></table></div></div>
+</section>
 
- <main class="main">
-  <header class="topbar">
-   <div style="display:flex;align-items:center;gap:13px">
-    <button class="btn btn-secondary mobile-menu" onclick="toggleSidebar()">☰</button>
-    <div class="top-title" id="topTitle">Dashboard</div>
-   </div>
-   <div class="top-right">
-    <span class="muted" id="currentDate" style="font-size:12px"></span>
-    <span class="user-chip" id="userChip">Admin</span>
-   </div>
-  </header>
+<section class="page" id="expenses">
+<div class="pagehead"><div><h2>Hotel Expenses</h2><p class="sectionnote">Record operating costs.</p></div></div>
+<div class="card"><h3>＋ Add Expense</h3><div class="formgrid"><div><label>TITLE</label><input id="eTitle"></div><div><label>CATEGORY</label><select id="eCategory"><option>Utilities</option><option>Salary</option><option>Maintenance</option><option>Supplies</option><option>Other</option></select></div><div><label>AMOUNT</label><input id="eAmount" type="number"></div><div><label>DATE</label><input id="eDate" type="date"></div><div><label>NOTE</label><input id="eNote"></div></div><button onclick="addExpense()">Save Expense</button></div>
+<div class="card"><h3>Expense History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Note</th></tr></thead><tbody id="expensesTable"></tbody></table></div></div>
+</section>
 
-  <div class="content">
+<section class="page" id="inventory">
+<div class="pagehead"><div><h2>Room Inventory</h2><p class="sectionnote">Track furniture, appliances, supplies, condition, damage and stock.</p></div></div>
+<div class="card"><h3>＋ Add Inventory Item</h3><div class="formgrid"><div><label>ROOM</label><select id="iRoom"></select></div><div><label>ITEM NAME *</label><input id="iName" placeholder="TV, AC, Bed, Towel"></div><div><label>CATEGORY</label><select id="iCategory"><option>Furniture</option><option>Electronics</option><option>Appliances</option><option>Bathroom</option><option>Kitchen</option><option>Linens</option><option>Other</option></select></div><div><label>QUANTITY</label><input id="iQty" type="number" value="1" min="1"></div><div><label>CONDITION</label><select id="iCondition"><option>Good</option><option>New</option><option>Needs Repair</option><option>Damaged</option><option>Missing</option></select></div><div><label>PURCHASE DATE</label><input id="iDate" type="date"></div><div><label>UNIT COST (PKR)</label><input id="iCost" type="number" value="0"></div><div><label>NOTES</label><input id="iNotes"></div></div><button onclick="addInventory()">Save Item</button></div>
+<div class="card"><h3>Inventory Records</h3><div class="formgrid"><div><label>FILTER ROOM</label><select id="iFilter" onchange="renderInventory()"><option value="">All rooms</option></select></div><div><label>SEARCH ITEM</label><input id="iSearch" oninput="renderInventory()" placeholder="Search inventory"></div></div><div class="tablewrap"><table><thead><tr><th>Room</th><th>Item</th><th>Category</th><th>Qty</th><th>Condition</th><th>Cost</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="inventoryTable"></tbody></table></div></div>
+</section>
 
-   <!-- DASHBOARD -->
-   <section class="page active" id="page-dashboard">
-    <div class="page-heading">
-     <div><h1>Good day, <span class="gold">Welcome Back</span></h1><p>Your hotel operations at a glance.</p></div>
-     <button class="btn btn-primary" onclick="goPage('reception')">＋ New Booking</button>
-    </div>
-    <div class="stats-grid">
-     <div class="stat-card"><div class="stat-top">Total Rooms <span class="stat-icon">▣</span></div><div class="stat-value" id="statRooms">0</div><div class="stat-note">Registered rooms</div></div>
-     <div class="stat-card"><div class="stat-top">Occupied Rooms <span class="stat-icon">♙</span></div><div class="stat-value" id="statOccupied">0</div><div class="stat-note">Currently occupied</div></div>
-     <div class="stat-card"><div class="stat-top">Today's Check-ins <span class="stat-icon">↘</span></div><div class="stat-value" id="statCheckins">0</div><div class="stat-note">Expected arrivals today</div></div>
-     <div class="stat-card"><div class="stat-top">Today's Check-outs <span class="stat-icon">↗</span></div><div class="stat-value" id="statCheckouts">0</div><div class="stat-note">Expected departures today</div></div>
-     <div class="stat-card"><div class="stat-top">Collected Today <span class="stat-icon">◈</span></div><div class="stat-value" id="statRevenue">Rs 0</div><div class="stat-note">Payments received today</div></div>
-     <div class="stat-card"><div class="stat-top">Expenses Today <span class="stat-icon">↗</span></div><div class="stat-value" id="statExpenses">Rs 0</div><div class="stat-note">Recorded expenses today</div></div>
-     <div class="stat-card"><div class="stat-top">Pending Balances <span class="stat-icon">⌛</span></div><div class="stat-value" id="statPending">Rs 0</div><div class="stat-note">Guest outstanding amount</div></div>
-     <div class="stat-card"><div class="stat-top">Occupancy Rate <span class="stat-icon">◉</span></div><div class="stat-value" id="statOccupancy">0%</div><div class="stat-note">Current room occupancy</div></div>
-    </div>
-    <div class="panel-grid">
-     <div class="panel">
-      <div class="panel-head"><h3>Today's Arrivals & Departures</h3><button class="btn btn-secondary btn-small" onclick="goPage('reception')">View All</button></div>
-      <div class="table-wrap"><table><thead><tr><th>Guest</th><th>Room</th><th>Type</th><th>Status</th></tr></thead><tbody id="todayActivity"><tr><td colspan="4" class="empty">Loading records...</td></tr></tbody></table></div>
-     </div>
-     <div class="panel">
-      <div class="panel-head"><h3>Room Availability</h3><button class="btn btn-secondary btn-small" onclick="goPage('rooms')">Manage Rooms</button></div>
-      <div id="roomSummary" class="muted">Loading room summary...</div>
-     </div>
-    </div>
-    <div class="panel">
-     <div class="panel-head"><h3>Upcoming Bookings</h3><button class="btn btn-secondary btn-small" onclick="goPage('calendar')">Open Calendar</button></div>
-     <div class="table-wrap"><table><thead><tr><th>Booking No.</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr></thead><tbody id="upcomingBookings"></tbody></table></div>
-    </div>
-   </section>
+<section class="page" id="vendors">
+<div class="pagehead"><div><h2>Vendors & Suppliers</h2><p class="sectionnote">Supplier records, purchases, payments and outstanding balances.</p></div></div>
+<div class="card"><h3>＋ Add Vendor</h3><div class="formgrid"><div><label>VENDOR NAME *</label><input id="vName"></div><div><label>PHONE</label><input id="vPhone"></div><div><label>EMAIL</label><input id="vEmail"></div><div><label>ADDRESS</label><input id="vAddress"></div></div><label>NOTES</label><textarea id="vNotes"></textarea><button onclick="addVendor()">Save Vendor</button></div>
+<div class="card"><h3>＋ Record Purchase / Supplier Bill</h3><div class="formgrid"><div><label>VENDOR</label><select id="tVendor"></select></div><div><label>ROOM (OPTIONAL)</label><select id="tRoom"></select></div><div><label>ITEM / DESCRIPTION</label><input id="tTitle"></div><div><label>CATEGORY</label><select id="tCategory"><option>Inventory</option><option>Maintenance</option><option>Utilities</option><option>Supplies</option><option>Other</option></select></div><div><label>QUANTITY</label><input id="tQty" type="number" value="1"></div><div><label>TOTAL BILL (PKR)</label><input id="tAmount" type="number"></div><div><label>DATE</label><input id="tDate" type="date"></div><div><label>NOTE</label><input id="tNote"></div></div><button onclick="addPurchase()">Save Purchase</button></div>
+<div class="card"><h3>＋ Pay Vendor</h3><div class="formgrid"><div><label>VENDOR</label><select id="vpVendor"></select></div><div><label>AMOUNT</label><input id="vpAmount" type="number"></div><div><label>METHOD</label><select id="vpMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></div><div><label>DATE</label><input id="vpDate" type="date"></div><div><label>NOTE</label><input id="vpNote"></div></div><button onclick="payVendor()">Save Vendor Payment</button></div>
+<div class="card"><h3>Vendor Accounts</h3><div class="tablewrap"><table><thead><tr><th>Vendor</th><th>Phone</th><th>Total Purchases</th><th>Paid</th><th>Balance Due</th><th>Statement</th></tr></thead><tbody id="vendorsTable"></tbody></table></div></div>
+<div class="card"><h3>Purchase History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Vendor</th><th>Description</th><th>Room</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="purchasesTable"></tbody></table></div></div>
+</section>
 
-   <!-- CALENDAR -->
-   <section class="page" id="page-calendar">
-    <div class="page-heading"><div><h1>Room Calendar</h1><p>View room bookings and availability by date.</p></div><button class="btn btn-primary" onclick="goPage('reception')">＋ New Booking</button></div>
-    <div class="panel">
-     <div class="toolbar">
-      <button class="btn btn-secondary btn-small" onclick="calendarMove(-1)">‹ Previous</button>
-      <button class="btn btn-secondary btn-small" onclick="calendarToday()">Today</button>
-      <button class="btn btn-secondary btn-small" onclick="calendarMove(1)">Next ›</button>
-      <strong id="calendarTitle" class="gold"></strong>
-      <select id="calendarRoomFilter" onchange="renderCalendar()"><option value="">All Rooms</option></select>
-      <select id="calendarView" onchange="renderCalendar()"><option value="month">Month</option><option value="week">Week</option></select>
-     </div>
-     <div class="calendar-grid" id="calendarGrid"></div>
-    </div>
-   </section>
-
-   <!-- ROOMS -->
-   <section class="page" id="page-rooms">
-    <div class="page-heading"><div><h1>Room Management</h1><p>Manage room status, rates and room details.</p></div><button class="btn btn-primary" onclick="openRoomModal()">＋ Add Room</button></div>
-    <div class="toolbar">
-     <input id="roomSearch" placeholder="Search room..." oninput="renderRooms()">
-     <select id="roomStatusFilter" onchange="renderRooms()"><option value="">All Statuses</option><option>Available</option><option>Occupied</option><option>Reserved</option><option>Maintenance</option></select>
-     <select id="roomFloorFilter" onchange="renderRooms()"><option value="">All Floors</option></select>
-    </div>
-    <div class="room-grid" id="roomGrid"></div>
-   </section>
-
-   <!-- GUESTS -->
-   <section class="page" id="page-guests">
-    <div class="page-heading"><div><h1>Guest Directory</h1><p>Guest profiles, visit history and outstanding balances.</p></div><button class="btn btn-primary" onclick="openGuestModal()">＋ Add Guest</button></div>
-    <div class="toolbar"><input id="guestSearch" placeholder="Search name, phone or CNIC..." oninput="renderGuests()"></div>
-    <div class="panel"><div class="table-wrap"><table><thead><tr><th>Guest</th><th>Phone</th><th>CNIC</th><th>Total Visits</th><th>Total Spending</th><th>Balance</th><th>Action</th></tr></thead><tbody id="guestTable"></tbody></table></div></div>
-   </section>
-
-   <!-- RECEPTION -->
-   <section class="page" id="page-reception">
-    <div class="page-heading"><div><h1>Reception & Bookings</h1><p>Walk-in guests, advance reservations and check-in/check-out.</p></div><button class="btn btn-primary" onclick="openBookingModal()">＋ Create Booking</button></div>
-    <div class="toolbar">
-     <input id="bookingSearch" placeholder="Search booking, guest or room..." oninput="renderBookings()">
-     <select id="bookingStatusFilter" onchange="renderBookings()"><option value="">All Bookings</option><option value="confirmed">Confirmed</option><option value="checked_in">Checked In</option><option value="checked_out">Checked Out</option><option value="cancelled">Cancelled</option><option value="no_show">No Show</option></select>
-    </div>
-    <div class="panel"><div class="table-wrap"><table><thead><tr><th>Booking No.</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bookingTable"></tbody></table></div></div>
-   </section>
-
-   <!-- PAYMENTS -->
-   <section class="page" id="page-payments">
-    <div class="page-heading"><div><h1>Payments & Guest Ledger</h1><p>Payment receipts, advances, balances and refunds.</p></div><button class="btn btn-primary" onclick="openPaymentModal()">＋ Add Payment</button></div>
-    <div class="stats-grid">
-     <div class="stat-card"><div class="stat-top">Total Received</div><div class="stat-value" id="paymentReceived">Rs 0</div></div>
-     <div class="stat-card"><div class="stat-top">Outstanding</div><div class="stat-value" id="paymentOutstanding">Rs 0</div></div>
-     <div class="stat-card"><div class="stat-top">Refunds</div><div class="stat-value" id="paymentRefunds">Rs 0</div></div>
-     <div class="stat-card"><div class="stat-top">Transactions</div><div class="stat-value" id="paymentCount">0</div></div>
-    </div>
-    <div class="panel"><div class="panel-head"><h3>Payment History</h3><input class="filter-input" id="paymentSearch" placeholder="Search payment..." oninput="renderPayments()" style="max-width:220px"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Booking</th><th>Guest</th><th>Method</th><th>Reference</th><th>Amount</th><th>Action</th></tr></thead><tbody id="paymentTable"></tbody></table></div></div>
-   </section>
-
-   <!-- HOUSEKEEPING -->
-   <section class="page" id="page-housekeeping">
-    <div class="page-heading"><div><h1>Housekeeping</h1><p>Room cleaning, assignments and housekeeping status.</p></div><button class="btn btn-primary" onclick="openHousekeepingModal()">＋ Add Task</button></div>
-    <div class="toolbar"><select id="housekeepingFilter" onchange="renderHousekeeping()"><option value="">All Tasks</option><option>Dirty</option><option>In Progress</option><option>Clean</option></select></div>
-    <div class="panel"><div class="table-wrap"><table><thead><tr><th>Room</th><th>Task</th><th>Assigned To</th><th>Priority</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody id="housekeepingTable"></tbody></table></div></div>
-   </section>
-
-   <!-- INVENTORY -->
-   <section class="page" id="page-inventory">
-    <div class="page-heading"><div><h1>Room Inventory</h1><p>Track furniture, appliances, supplies and stock movement.</p></div><button class="btn btn-primary" onclick="openInventoryModal()">＋ Add Item</button></div>
-    <div class="toolbar"><input id="inventorySearch" placeholder="Search item..." oninput="renderInventory()"><select id="inventoryRoomFilter" onchange="renderInventory()"><option value="">All Rooms</option></select></div>
-    <div class="panel"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Room</th><th>Quantity</th><th>Unit</th><th>Condition</th><th>Last Updated</th><th>Action</th></tr></thead><tbody id="inventoryTable"></tbody></table></div></div>
-   </section>
-
-   <!-- MAINTENANCE -->
-   <section class="page" id="page-maintenance">
-    <div class="page-heading"><div><h1>Maintenance</h1><p>Complaints, repairs, maintenance costs and room blocking.</p></div><button class="btn btn-primary" onclick="openMaintenanceModal()">＋ New Complaint</button></div>
-    <div class="panel"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Room</th><th>Issue</th><th>Priority</th><th>Cost</th><th>Status</th><th>Action</th></tr></thead><tbody id="maintenanceTable"></tbody></table></div></div>
-   </section>
-
-   <!-- EXPENSES -->
-   <section class="page" id="page-expenses">
-    <div class="page-heading"><div><h1>Expenses</h1><p>Daily operational costs and expense records.</p></div><button class="btn btn-primary" onclick="openExpenseModal()">＋ Add Expense</button></div>
-    <div class="toolbar"><input id="expenseSearch" placeholder="Search expense..." oninput="renderExpenses()"><select id="expenseCategoryFilter" onchange="renderExpenses()"><option value="">All Categories</option><option>Utilities</option><option>Salary</option><option>Repairs</option><option>Supplies</option><option>Other</option></select></div>
-    <div class="panel"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Vendor</th><th>Payment Method</th><th>Amount</th><th>Action</th></tr></thead><tbody id="expenseTable"></tbody></table></div></div>
-   </section>
-
-   <!-- VENDORS -->
-   <section class="page" id="page-vendors">
-    <div class="page-heading"><div><h1>Vendors & Purchases</h1><p>Supplier profiles, purchases, payments and balances.</p></div><div class="toolbar"><button class="btn btn-secondary" onclick="openVendorModal()">＋ Vendor</button><button class="btn btn-primary" onclick="openPurchaseModal()">＋ Purchase</button></div></div>
-    <div class="panel"><div class="table-wrap"><table><thead><tr><th>Vendor</th><th>Phone</th><th>Total Purchases</th><th>Paid</th><th>Balance Due</th><th>Action</th></tr></thead><tbody id="vendorTable"></tbody></table></div></div>
-    <div class="panel"><div class="panel-head"><h3>Purchase History</h3></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Vendor</th><th>Invoice</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody id="purchaseTable"></tbody></table></div></div>
-   </section>
-
-   <!-- INVESTMENT -->
-   <section class="page" id="page-investment">
-    <div class="page-heading"><div><h1>Hotel Investment</h1><p>Track owner capital, setup costs, assets and business performance separately.</p></div><button class="btn btn-primary" onclick="openInvestmentModal()">＋ Record Investment</button></div>
-    <div class="stats-grid">
-     <div class="stat-card"><div class="stat-top">Total Owner Investment</div><div class="stat-value" id="totalInvestment">Rs 0</div></div>
-     <div class="stat-card"><div class="stat-top">Setup & Renovation</div><div class="stat-value" id="setupInvestment">Rs 0</div></div>
-     <div class="stat-card"><div class="stat-top">Furniture & Equipment</div><div class="stat-value" id="assetInvestment">Rs 0</div></div>
-     <div class="stat-card"><div class="stat-top">Operating Costs</div><div class="stat-value" id="operatingInvestment">Rs 0</div></div>
-    </div>
-    <div class="panel"><div class="panel-head"><h3>Investment Register</h3></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Recorded By</th></tr></thead><tbody id="investmentTable"></tbody></table></div></div>
-   </section>
-
-   <!-- REPORTS -->
-   <section class="page" id="page-reports">
-    <div class="page-heading"><div><h1>Reports & Analytics</h1><p>Business performance, revenue, occupancy and guest reports.</p></div></div>
-    <div class="panel">
-     <div class="toolbar">
-      <select id="reportType"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="custom">Custom Range</option></select>
-      <input type="date" id="reportFrom"><input type="date" id="reportTo">
-      <button class="btn btn-primary" onclick="makeReport()">Generate Report</button>
-      <button class="btn btn-secondary" onclick="exportReport()">Export CSV</button>
-     </div>
-     <div id="reportSummary" class="stats-grid"></div>
-     <div class="table-wrap"><table><thead><tr><th>Category</th><th>Count</th><th>Amount</th><th>Details</th></tr></thead><tbody id="reportTable"></tbody></table></div>
-    </div>
-   </section>
-
-   <!-- STAFF -->
-   <section class="page" id="page-staff">
-    <div class="page-heading"><div><h1>Staff & Activity</h1><p>Staff accounts, access roles and system activity.</p></div><button class="btn btn-primary" onclick="openStaffModal()">＋ Add Staff</button></div>
-    <div class="panel"><div class="panel-head"><h3>Staff Accounts</h3></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="staffTable"></tbody></table></div></div>
-    <div class="panel"><div class="panel-head"><h3>Activity Log</h3></div><div class="table-wrap"><table><thead><tr><th>Date & Time</th><th>User</th><th>Activity</th><th>Details</th></tr></thead><tbody id="activityTable"></tbody></table></div></div>
-   </section>
-
-   <!-- SETTINGS -->
-   <section class="page" id="page-settings">
-    <div class="page-heading"><div><h1>System Settings</h1><p>Database connection and hotel configuration.</p></div></div>
-    <div class="panel">
-     <h3 style="margin-bottom:17px">Supabase Connection</h3>
-     <div class="field"><label>Supabase Project URL</label><input id="supabaseUrl" placeholder="https://your-project.supabase.co"></div>
-     <div class="field"><label>Supabase Publishable / Anon Key</label><textarea id="supabaseKey" placeholder="Paste your public anon or publishable key"></textarea></div>
-     <div class="toolbar"><button class="btn btn-primary" onclick="saveConfig()">Save Connection</button><button class="btn btn-secondary" onclick="testConnection()">Test Connection</button></div>
-     <div id="connectionStatus" class="muted"></div>
-    </div>
-    <div class="panel">
-     <h3 style="margin-bottom:12px">Data & Backup</h3>
-     <p class="muted" style="font-size:12px">Export available records for backup. Database access is controlled by your Supabase security policies.</p>
-     <button class="btn btn-secondary" onclick="backupData()">Export Data Backup</button>
-    </div>
-   </section>
-
-  </div>
- </main>
+<section class="page" id="reports">
+<div class="pagehead"><div><h2>Reports & Statements</h2><p class="sectionnote">Filter by date, rooms, floor, customer and supplier. Print or export CSV.</p></div></div>
+<div class="card"><h3>Report Filters</h3><div class="formgrid"><div><label>FROM DATE</label><input id="rFrom" type="date"></div><div><label>TO DATE</label><input id="rTo" type="date"></div><div><label>ROOMS (MULTIPLE)</label><select id="rRooms" multiple size="4"></select></div><div><label>FLOOR</label><select id="rFloor"><option value="">All floors</option></select></div><div><label>CUSTOMER</label><select id="rGuest"><option value="">All customers</option></select></div><div><label>VENDOR</label><select id="rVendor"><option value="">All vendors</option></select></div></div><div class="actions no-print"><button onclick="makeReport()">Generate Report</button><button class="secondary" onclick="exportReport()">Export CSV</button><button class="secondary" onclick="window.print()">Print / PDF</button></div></div>
+<div class="cards"><div class="card"><div class="metric-label">GUEST PAYMENTS</div><div class="metric" id="rIncome">PKR 0</div></div><div class="card"><div class="metric-label">OPERATING EXPENSES</div><div class="metric" id="rExpenses">PKR 0</div></div><div class="card"><div class="metric-label">PURCHASE COSTS</div><div class="metric" id="rPurchases">PKR 0</div></div><div class="card"><div class="metric-label">NET CASH RESULT</div><div class="metric" id="rProfit">PKR 0</div></div><div class="card"><div class="metric-label">BOOKINGS IN PERIOD</div><div class="metric" id="rBookingCount">0</div></div></div>
+<div class="card"><h3>Room-wise Report</h3><div id="roomReport"></div></div><div class="card"><h3>Customer Report</h3><div id="customerReport"></div></div><div class="card"><h3>Report Details</h3><div id="reportDetails"></div></div><div class="card"><h3>Customer Ledger / Statements</h3><p class="small">Select a customer above and generate report to see their bookings, charges, payments and balance.</p><div id="ledgerReport"></div></div>
+</section>
+</main>
 </div>
 
-<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
- <div class="modal">
-  <div class="modal-head"><h2 id="modalTitle">Details</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
-  <div id="modalBody"></div>
- </div>
-</div>
-<div class="toast" id="toast"></div>
-
-<!-- PART 2 CONTINUES HERE -->
+<div class="modalback" id="detailModal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Details</h2><button class="modalclose" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
 
 <script>
-/* =========================
-   PART 2/3 — HOTEL OPERATIONS
-========================= */
-
 let db=null,currentUser=null,currentProfile=null;
 let rooms=[],guests=[],bookings=[],payments=[],expenses=[],inventory=[],vendors=[],purchases=[],vendorPayments=[],ledger=[];
-let housekeeping=[],maintenance=[],investments=[],staff=[],activityLogs=[];
-let calendarDate=new Date(),reportData=[];
-let currentPage='dashboard';
-
+let reportData={};
 const $=id=>document.getElementById(id);
-const money=n=>'Rs '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const money=n=>'PKR '+Number(n||0).toLocaleString('en-PK');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
-const stamp=()=>new Date().toISOString();
-const nowTime=()=>new Date().toTimeString().slice(0,5);
-const msg=(s)=>{const t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)};
-const val=id=>$(id)?.value?.trim()||'';
-const num=id=>Number($(id)?.value||0);
-const sum=(arr,fn)=>arr.reduce((a,x)=>a+Number(fn(x)||0),0);
-const dateFmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-GB'):'—';
-const statusText=s=>String(s||'').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
-const statusClass=s=>'status status-'+String(s||'pending').toLowerCase().replaceAll('_','-');
-const guestName=g=>{let x=guests.find(a=>a.id===g);return x?.name||'Unknown Guest'};
-const guestPhone=g=>{let x=guests.find(a=>a.id===g);return x?.phone||''};
-const roomName=id=>{let r=rooms.find(x=>x.id===id);return r?.room_number||r?.name||'—'};
-const paidFor=id=>sum(payments.filter(p=>p.booking_id===id&&String(p.payment_type||'').toLowerCase()!=='refund'),p=>p.amount)-sum(payments.filter(p=>p.booking_id===id&&String(p.payment_type||'').toLowerCase()==='refund'),p=>p.amount);
-const bookingBalance=b=>Math.max(0,Number(b.total_amount||0)-paidFor(b.id));
-const nightsBetween=(a,b)=>Math.max(1,Math.ceil((new Date(b)-new Date(a))/86400000));
-const normalizeCnic=s=>String(s||'').replace(/\D/g,'');
-const overlaps=(a,b,c,d)=>new Date(a)<new Date(d)&&new Date(c)<new Date(b);
-
-function toggleSidebar(){$('sidebar').classList.toggle('open')}
-function goPage(p){
- currentPage=p;
- document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
- $('page-'+p)?.classList.add('active');
- document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- const active=document.querySelector('[data-page="'+p+'"]');
- $('topTitle').textContent=active?.textContent.trim()||p;
- $('sidebar').classList.remove('open');
- renderAll();
-}
-function openModal(title,html){
- $('modalTitle').textContent=title;
- $('modalBody').innerHTML=html;
- $('modalBackdrop').classList.add('show');
-}
-function closeModal(){$('modalBackdrop').classList.remove('show')}
-function setDefaults(){
- $('currentDate').textContent=new Date().toLocaleDateString('en-PK',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
- $('supabaseUrl').value=localStorage.getItem('greyson_url')||'';
- $('supabaseKey').value=localStorage.getItem('greyson_key')||'';
- $('loginEmail').value=localStorage.getItem('greyson_login_email')||'';
-}
-function saveConfig(){
- const u=val('supabaseUrl'),k=val('supabaseKey');
- if(!u||!k)return msg('Enter Supabase URL and key');
- localStorage.setItem('greyson_url',u);
- localStorage.setItem('greyson_key',k);
- msg('Connection settings saved');
- connect();
-}
-function connect(){
- const u=localStorage.getItem('greyson_url'),k=localStorage.getItem('greyson_key');
- if(!u||!k)return false;
- try{db=supabase.createClient(u,k);return true}
- catch(e){msg('Invalid Supabase configuration');return false}
-}
-async function testConnection(){
- if(!db&&!connect())return msg('Save Supabase details first');
- const {error}=await db.from('rooms').select('id').limit(1);
- $('connectionStatus').textContent=error?'Connection error: '+error.message:'Supabase connection successful';
-}
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nowTime=()=>{let d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const stamp=(d,t)=>new Date(d+'T'+t+':00');
+function msg(t){$('message').textContent=t}
+function connect(){let url=localStorage.getItem('greyson_url'),key=localStorage.getItem('greyson_key');if(!url||!key)throw Error('Open Database Settings and save your Supabase connection.');db=window.supabase.createClient(url,key)}
+function toggleSettings(){$('configPanel').classList.toggle('hidden')}
+function saveConfig(){let u=$('projectUrl').value.trim().replace(/\/+$/,''),k=$('publishableKey').value.trim();if(!u.startsWith('https://')||!k)return msg('Enter valid project URL and publishable key.');localStorage.setItem('greyson_url',u);localStorage.setItem('greyson_key',k);msg('Database settings saved.')}
 async function login(){
- $('loginError').textContent='';
- if(!db&&!connect())return $('loginError').textContent='Please configure Supabase connection in Settings first.';
- const email=val('loginEmail'),password=$('loginPassword').value;
- if(!email||!password)return $('loginError').textContent='Enter email and password.';
- $('loginButton').disabled=true;$('loginButton').textContent='Signing in...';
- const {data,error}=await db.auth.signInWithPassword({email,password});
- $('loginButton').disabled=false;$('loginButton').textContent='Sign In';
- if(error)return $('loginError').textContent=error.message;
- currentUser=data.user;
- const {data:profile,error:pe}=await db.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
- if(pe){await db.auth.signOut();return $('loginError').textContent='Profile error: '+pe.message}
- if(!profile||!['admin','staff'].includes(String(profile.role||'').toLowerCase())){
-  await db.auth.signOut();return $('loginError').textContent='Your profile is not authorized.';
- }
- currentProfile=profile;
- localStorage.setItem('greyson_login_email',email);
- $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');
- $('userChip').textContent=profile.full_name||profile.name||email;
- await refreshAll();
+ try{connect();let email=$('loginEmail').value.trim(),password=$('loginPassword').value;if(!email||!password)throw Error('Enter email and password.');msg('Signing in...');
+ let {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;
+ let p=await db.from('profiles').select('*').eq('id',currentUser.id).single();if(p.error)throw Error('Staff profile missing: '+p.error.message);if(!['admin','staff'].includes(p.data.role))throw Error('No hotel access role assigned.');
+ currentProfile=p.data;if($('rememberEmail').checked)localStorage.setItem('greyson_login_email',email);else localStorage.removeItem('greyson_login_email');
+ $('loginScreen').style.display='none';$('app').style.display='block';$('userLabel').textContent=(currentProfile.full_name||email)+' · '+currentProfile.role.toUpperCase();setDefaults();await refreshAll();
+ }catch(e){msg(e.message||'Login failed')}
 }
-async function logout(){
- if(db)await db.auth.signOut();
- currentUser=null;currentProfile=null;
- $('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');
- $('loginPassword').value='';
-}
-async function forgotPassword(){
- if(!db&&!connect())return msg('Configure Supabase first');
- const email=val('loginEmail');if(!email)return msg('Enter your email first');
- const {error}=await db.auth.resetPasswordForEmail(email);
- msg(error?error.message:'Password reset email sent');
-}
-async function load(table,order='created_at'){
- const {data,error}=await db.from(table).select('*').order(order,{ascending:false}).limit(3000);
- if(error){console.warn(table,error.message);return []}
- return data||[];
-}
+async function logout(){if(db)await db.auth.signOut();currentUser=null;currentProfile=null;$('app').style.display='none';$('loginScreen').style.display='grid';$('loginPassword').value=''}
+async function forgotPassword(){try{connect();let email=$('loginEmail').value.trim();if(!email)throw Error('Enter login email first.');let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;msg('Password reset email sent.')}catch(e){msg(e.message)}}
+function page(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active')}
+function goPage(id){let b=[...document.querySelectorAll('nav button')].find(x=>x.getAttribute('onclick')?.includes("'"+id+"'"));if(b)page(id,b)}
+function setDefaults(){$('bIn').value=today();$('bInTime').value=nowTime();let d=new Date();d.setDate(d.getDate()+1);$('bOut').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('bOutTime').value='12:00';$('eDate').value=today();$('iDate').value=today();$('tDate').value=today();$('vpDate').value=today()}
+async function load(table,order='created_at',activeOnly=false){let q=db.from(table).select('*');if(activeOnly)q=q.is('archived_at',null);let {data,error}=await q.order(order,{ascending:false});if(error)throw error;return data||[]}
 async function refreshAll(){
- if(!db)return;
- const names=['rooms','guests','bookings','payments','expenses','room_inventory','vendors','vendor_transactions','vendor_payments','customer_ledger','housekeeping_tasks','maintenance_requests','investments','profiles','activity_logs'];
- const results=await Promise.all(names.map(n=>load(n)));
- [rooms,guests,bookings,payments,expenses,inventory,vendors,purchases,vendorPayments,ledger,housekeeping,maintenance,investments,staff,activityLogs]=results;
- renderAll();
+ try{[rooms,guests,bookings,payments,expenses,inventory,vendors,purchases,vendorPayments,ledger]=await Promise.all([load('rooms','id'),load('guests'),load('bookings'),load('payments'),load('expenses'),load('room_inventory','created_at',true),load('vendors','created_at',true),load('vendor_transactions','created_at',true),load('vendor_payments','created_at',true),load('customer_ledger')]);renderAll()}
+ catch(e){alert('Database error: '+e.message)}
 }
-function renderAll(){
- if(!db)return;
- renderSelectors();
- if(currentPage==='dashboard')dashboard();
- if(currentPage==='rooms')renderRooms();
- if(currentPage==='guests')renderGuests();
- if(currentPage==='reception')renderBookings();
- if(currentPage==='payments')renderPayments();
- if(currentPage==='calendar')renderCalendar();
- if(currentPage==='housekeeping')renderHousekeeping();
- if(currentPage==='inventory')renderInventory();
- if(currentPage==='maintenance')renderMaintenance();
- if(currentPage==='expenses')renderExpenses();
- if(currentPage==='vendors')renderVendors();
- if(currentPage==='investment')renderInvestments();
- if(currentPage==='staff')renderStaff();
-}
-async function insertRow(table,payload){
- const {data,error}=await db.from(table).insert(payload).select().single();
- if(error)throw error;return data;
-}
-async function updateRow(table,id,payload){
- const {data,error}=await db.from(table).update(payload).eq('id',id).select().single();
- if(error)throw error;return data;
-}
-async function logActivity(action,details=''){
- try{await db.from('activity_logs').insert({user_id:currentUser?.id,activity:action,details})}catch(e){console.warn('Activity log unavailable',e.message)}
-}
-function renderSelectors(){
- const roomOpts=rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.room_number||r.name)}</option>`).join('');
- ['calendarRoomFilter','inventoryRoomFilter'].forEach(id=>{if($(id))$(id).innerHTML='<option value="">All Rooms</option>'+roomOpts});
- const floors=[...new Set(rooms.map(r=>r.floor).filter(x=>x!==null&&x!==undefined))].sort();
- if($('roomFloorFilter'))$('roomFloorFilter').innerHTML='<option value="">All Floors</option>'+floors.map(f=>`<option value="${esc(f)}">Floor ${esc(f)}</option>`).join('');
-}
+function renderAll(){renderRooms();renderGuests();renderBookings();renderPayments();renderExpenses();renderInventory();renderVendors();renderSelectors();dashboard();updateRoomOptions()}
+function guestName(id){return guests.find(g=>String(g.id)===String(id))?.full_name||'Guest'}
+function guestPhone(id){return guests.find(g=>String(g.id)===String(id))?.phone||''}
+function paidFor(id){return payments.filter(p=>String(p.booking_id)===String(id)).reduce((s,p)=>s+Number(p.amount||0),0)}
+function nightsBetween(a,b){return Math.max(1,Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000))}
+function overlaps(a,b,c,d){return a<d&&b>c}
+function normalizeCnic(v){return String(v||'').replace(/\D/g,'')}
 function dashboard(){
- const t=today(),active=bookings.filter(b=>['checked_in','occupied'].includes(b.status));
- const arrivals=bookings.filter(b=>b.check_in===t&&['confirmed','reserved','checked_in'].includes(b.status));
- const departures=bookings.filter(b=>b.check_out===t&&['checked_in','occupied'].includes(b.status));
- const received=sum(payments.filter(p=>(p.created_at||'').slice(0,10)===t&&p.payment_type!=='refund'),p=>p.amount);
- const spent=sum(expenses.filter(e=>(e.expense_date||e.created_at||'').slice(0,10)===t),e=>e.amount);
- const pending=sum(bookings.filter(b=>!['cancelled','no_show','checked_out'].includes(b.status)),bookingBalance);
- $('statRooms').textContent=rooms.length;
- $('statOccupied').textContent=active.length;
- $('statCheckins').textContent=arrivals.length;
- $('statCheckouts').textContent=departures.length;
- $('statRevenue').textContent=money(received);
- $('statExpenses').textContent=money(spent);
- $('statPending').textContent=money(pending);
- $('statOccupancy').textContent=(rooms.length?Math.round(active.length/rooms.length*100):0)+'%';
- const acts=[...arrivals.map(b=>({b,type:'Arrival'})),...departures.map(b=>({b,type:'Departure'}))];
- $('todayActivity').innerHTML=acts.length?acts.map(({b,type})=>`<tr><td>${esc(guestName(b.guest_id))}</td><td>${esc(roomName(b.room_id))}</td><td>${type}</td><td><span class="${statusClass(b.status)}">${statusText(b.status)}</span></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No arrivals or departures today</td></tr>';
- const counts={Available:0,Occupied:0,Reserved:0,Maintenance:0};
- rooms.forEach(r=>{let s=String(r.status||'Available');counts[s]=(counts[s]||0)+1});
- $('roomSummary').innerHTML=Object.entries(counts).map(([s,n])=>`<div style="display:flex;justify-content:space-between;padding:11px 3px;border-bottom:1px solid var(--line)"><span>${esc(s)}</span><strong class="gold">${n}</strong></div>`).join('');
- const upcoming=bookings.filter(b=>b.check_in>=t&&['confirmed','reserved'].includes(b.status)).sort((a,b)=>a.check_in.localeCompare(b.check_in)).slice(0,8);
- $('upcomingBookings').innerHTML=upcoming.length?upcoming.map(b=>`<tr><td>${esc(b.booking_no||'—')}</td><td>${esc(guestName(b.guest_id))}</td><td>${esc(roomName(b.room_id))}</td><td>${dateFmt(b.check_in)}</td><td>${dateFmt(b.check_out)}</td><td><span class="${statusClass(b.status)}">${statusText(b.status)}</span></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No upcoming bookings</td></tr>';
+ $('dRooms').textContent=rooms.length;$('dOccupied').textContent=rooms.filter(r=>r.status==='occupied').length;$('dReserved').textContent=rooms.filter(r=>r.status==='reserved').length;$('dVacant').textContent=rooms.filter(r=>r.status==='vacant').length;$('dBookings').textContent=bookings.filter(b=>['booked','checked_in'].includes(b.status)).length;$('dGuests').textContent=guests.length;$('dIncome').textContent=money(payments.reduce((s,p)=>s+Number(p.amount),0));
+ let ranking=guestRanking();$('dRepeat').textContent=ranking.filter(x=>x.count>1).length;$('dashboardRooms').innerHTML=rooms.map(roomCard).join('')||'<div class="empty">No rooms found.</div>';$('topCustomers').innerHTML=ranking.slice(0,5).map((x,i)=>`<p>${i+1}. <b>${esc(x.g.full_name)}</b> — ${x.count} visits — ${money(x.spent)}</p>`).join('')||'<div class="empty">No customer history.</div>'
 }
+function roomCard(r){return `<div class="roomcard" onclick="showRoomDetails('${esc(r.id)}')"><div class="roomtop"><div class="roomnumber">Room ${esc(r.id)}</div><span class="pill pill-${esc(r.status)}">${esc(r.status)}</span></div><div class="roomfloor">FLOOR ${esc(r.floor)}</div><div class="roomprice">${money(r.price)} <span class="small">/ day</span></div><div class="small">Tap to view room details ↗</div></div>`}
 function renderRooms(){
- const q=val('roomSearch').toLowerCase(),s=val('roomStatusFilter'),f=val('roomFloorFilter');
- const rows=rooms.filter(r=>(!q||String(r.room_number||r.name).toLowerCase().includes(q))&&(!s||r.status===s)&&(!f||String(r.floor)===f));
- $('roomGrid').innerHTML=rows.length?rows.map(r=>`<div class="room-card" onclick="showRoomDetails('${r.id}')"><div style="display:flex;justify-content:space-between;gap:5px"><div class="room-number">${esc(r.room_number||r.name)}</div><span class="${statusClass(r.status||'Available')}">${esc(r.status||'Available')}</span></div><div class="room-meta">${esc(r.room_type||'Standard')} · Floor ${esc(r.floor??'—')}</div><div class="room-card-bottom"><strong class="gold">${money(r.rate||r.price||0)}</strong><span class="muted" style="font-size:10px">Per night</span></div></div>`).join(''):'<div class="empty">No rooms found</div>';
+ $('roomsGrid').innerHTML=rooms.map(roomCard).join('')||'<div class="empty">No rooms found.</div>';
+ $('roomsTable').innerHTML=rooms.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.floor)}</td><td>${esc(r.status)}</td><td><input id="rate${esc(r.id)}" type="number" min="0" value="${Number(r.price||0)}"></td><td><select id="status${esc(r.id)}">${['vacant','occupied','reserved','maintenance'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select><button onclick="updateRoom('${esc(r.id)}')">Save</button></td></tr>`).join('')
 }
-function openRoomModal(r=null){
- openModal(r?'Edit Room':'Add Room',`<div class="form-grid">
- <div class="field"><label>Room Number</label><input id="rmNumber" value="${esc(r?.room_number||'')}"></div>
- <div class="field"><label>Floor</label><input id="rmFloor" type="number" value="${esc(r?.floor??'')}"></div>
- <div class="field"><label>Room Type</label><select id="rmType"><option>Suite</option><option>Deluxe</option><option>Standard</option><option>VIP</option></select></div>
- <div class="field"><label>Nightly Rate</label><input id="rmRate" type="number" min="0" value="${r?.rate||0}"></div>
- <div class="field"><label>Status</label><select id="rmStatus">${['Available','Occupied','Reserved','Maintenance'].map(x=>`<option ${r?.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
- <div class="field"><label>Capacity</label><input id="rmCapacity" type="number" value="${r?.capacity||2}"></div></div>
- <div class="modal-actions"><button class="btn btn-primary" onclick="saveRoom('${r?.id||''}')">Save Room</button></div>`);
- if(r)$('rmType').value=r.room_type||'Suite';
-}
-async function saveRoom(id){
- const p={room_number:val('rmNumber'),floor:num('rmFloor'),room_type:val('rmType'),rate:num('rmRate'),status:val('rmStatus'),capacity:num('rmCapacity')};
- if(!p.room_number)return msg('Room number required');
- try{if(id)await updateRow('rooms',id,p);else await insertRow('rooms',p);closeModal();await refreshAll();msg('Room saved')}
- catch(e){msg(e.message)}
-}
+async function updateRoom(id){try{let price=Number($('rate'+id).value),status=$('status'+id).value;if(price<0)throw Error('Rate cannot be negative.');let {error}=await db.from('rooms').update({price,status}).eq('id',id);if(error)throw error;await refreshAll();alert('Room updated.')}catch(e){alert(e.message)}}
 function showRoomDetails(id){
- const r=rooms.find(x=>x.id===id);if(!r)return;
- const related=bookings.filter(b=>b.room_id===id).sort((a,b)=>(b.check_in||'').localeCompare(a.check_in||''));
- openModal('Room '+(r.room_number||r.name),`<div class="stats-grid"><div class="stat-card"><div class="stat-top">Status</div><div class="stat-value" style="font-size:19px">${esc(r.status||'Available')}</div></div><div class="stat-card"><div class="stat-top">Rate</div><div class="stat-value" style="font-size:19px">${money(r.rate||0)}</div></div></div><p class="muted">Floor: ${esc(r.floor??'—')} · Type: ${esc(r.room_type||'—')}</p><h3 style="margin:18px 0 10px">Room Booking History</h3><div class="table-wrap"><table><thead><tr><th>Guest</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr></thead><tbody>${related.map(b=>`<tr><td>${esc(guestName(b.guest_id))}</td><td>${dateFmt(b.check_in)}</td><td>${dateFmt(b.check_out)}</td><td>${statusText(b.status)}</td></tr>`).join('')||'<tr><td colspan="4">No history</td></tr>'}</tbody></table></div><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal();openRoomModal(rooms.find(x=>x.id==='${id}'))">Edit Room</button></div>`);
+ let r=rooms.find(x=>String(x.id)===String(id));if(!r)return;let bs=bookings.filter(b=>String(b.room_id)===String(id)).sort((a,b)=>(b.check_in||'').localeCompare(a.check_in||''));let active=bs.find(b=>b.status==='checked_in'||b.status==='booked');let g=active?guests.find(x=>String(x.id)===String(active.guest_id)):null;let inv=inventory.filter(x=>String(x.room_id)===String(id));
+ let html=`<div class="noticebar">Room ${esc(id)} · Floor ${esc(r.floor)} · ${esc(r.status)} · Rate ${money(r.price)}</div>`;
+ if(g&&active)html+=`<h3>Current / Next Guest</h3><p><b>Name:</b> ${esc(g.full_name)}</p><p><b>Phone:</b> ${esc(g.phone)}</p><p><b>CNIC:</b> ${esc(g.cnic)}</p><p><b>Email:</b> ${esc(g.email)}</p><p><b>Booking:</b> ${esc(active.booking_no)} · ${esc(active.status)}</p><p><b>Check-in:</b> ${esc(active.check_in)} ${esc(active.check_in_time)}</p><p><b>Check-out:</b> ${esc(active.check_out)} ${esc(active.check_out_time)}</p><p><b>Total:</b> ${money(active.total_amount)} · <b>Paid:</b> ${money(paidFor(active.id))} · <b>Balance:</b> ${money(Number(active.total_amount)-paidFor(active.id))}</p>`;else html+='<p class="small">No current checked-in or reserved guest.</p>';
+ html+='<h3>Room Inventory</h3>'+(inv.length?inv.map(x=>`<p>${esc(x.item_name)} · Qty ${esc(x.quantity)} · ${esc(x.item_condition)}</p>`).join(''):'<p class="small">No inventory registered.</p>');html+='<h3>Room Booking History</h3><div class="tablewrap"><table><tr><th>Booking</th><th>Guest</th><th>Dates</th><th>Amount</th><th>Status</th></tr>'+bs.map(b=>`<tr><td>${esc(b.booking_no)}</td><td>${esc(guestName(b.guest_id))}</td><td>${esc(b.check_in)} – ${esc(b.check_out)}</td><td>${money(b.total_amount)}</td><td>${esc(b.status)}</td></tr>`).join('')+'</table></div>';html+=`<button onclick="roomReport('${esc(id)}')">Room Report</button><button class="secondary" onclick="goPage('inventory');closeModal()">Manage Inventory</button>`;openModal('Room '+id+' Details',html)
 }
-function renderGuests(){
- const q=val('guestSearch').toLowerCase();
- const list=guests.filter(g=>[g.name,g.phone,g.cnic].some(x=>String(x||'').toLowerCase().includes(q)));
- $('guestTable').innerHTML=list.length?list.map(g=>{
- const bs=bookings.filter(b=>b.guest_id===g.id),spend=sum(bs,b=>b.total_amount),bal=sum(bs,bookingBalance);
- return `<tr><td><strong>${esc(g.name)}</strong></td><td>${esc(g.phone||'—')}</td><td>${esc(g.cnic||'—')}</td><td>${bs.length}</td><td>${money(spend)}</td><td>${money(bal)}</td><td><button class="btn btn-secondary btn-small" onclick="showGuestHistory('${g.id}')">History</button></td></tr>`;
- }).join(''):'<tr><td colspan="7" class="empty">No guests found</td></tr>';
-}
-function openGuestModal(){
- openModal('Add Guest',`<div class="form-grid">
- <div class="field"><label>Full Name *</label><input id="gName"></div>
- <div class="field"><label>Phone *</label><input id="gPhone" type="tel"></div>
- <div class="field"><label>CNIC</label><input id="gCnic" placeholder="XXXXX-XXXXXXX-X"></div>
- <div class="field"><label>Email</label><input id="gEmail" type="email"></div>
- <div class="field span-2"><label>Address</label><textarea id="gAddress"></textarea></div>
- <div class="field span-2"><label>Notes</label><textarea id="gNotes"></textarea></div></div>
- <div class="modal-actions"><button class="btn btn-primary" onclick="addGuest()">Save Guest</button></div>`);
-}
-async function findOrCreateGuest(name,phone,cnic,email=''){
- const clean=normalizeCnic(cnic);
- let g=guests.find(x=>(clean&&normalizeCnic(x.cnic)===clean)||(phone&&x.phone===phone));
- if(g)return g;
- return await insertRow('guests',{name,phone,cnic,email});
+function roomReport(id){closeModal();[...$('rRooms').options].forEach(o=>o.selected=o.value===String(id));goPage('reports');makeReport()}
+function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('detailModal').classList.add('show')}
+function closeModal(){$('detailModal').classList.remove('show')}
+async function findOrCreateGuest(name,phone,cnic,email){
+ let clean=normalizeCnic(cnic);if(!clean)throw Error('Valid CNIC required.');let g=guests.find(x=>normalizeCnic(x.cnic)===clean);if(g)return g.id;
+ let {data,error}=await db.from('guests').insert({full_name:name,phone,cnic:cnic.trim(),email:email||''}).select().single();if(error)throw error;return data.id
 }
 async function addGuest(){
- const name=val('gName'),phone=val('gPhone');if(!name||!phone)return msg('Name and phone are required');
- try{await insertRow('guests',{name,phone,cnic:val('gCnic'),email:val('gEmail'),address:val('gAddress'),notes:val('gNotes')});await refreshAll();closeModal();msg('Guest added')}
- catch(e){msg(e.message)}
+ try{let n=$('gName').value.trim(),p=$('gPhone').value.trim(),c=$('gCnic').value.trim(),e=$('gEmail').value.trim();if(!n||!p||!c)throw Error('Name, mobile and CNIC required.');if(guests.some(g=>normalizeCnic(g.cnic)===normalizeCnic(c)))throw Error('CNIC already exists.');await findOrCreateGuest(n,p,c,e);['gName','gPhone','gCnic','gEmail'].forEach(id=>$(id).value='');await refreshAll();alert('Guest saved.')}catch(e){alert(e.message)}
+}
+function guestRanking(){return guests.map(g=>{let bs=bookings.filter(b=>String(b.guest_id)===String(g.id));return {g,count:bs.length,spent:bs.reduce((s,b)=>s+Number(b.total_amount||0),0),bs}}).sort((a,b)=>b.count-a.count||b.spent-a.spent)}
+function renderGuests(){
+ let q=($('guestSearch')?.value||'').toLowerCase();$('guestsTable').innerHTML=guestRanking().filter(x=>(x.g.full_name+' '+x.g.cnic+' '+x.g.phone).toLowerCase().includes(q)).map(x=>`<tr><td>${esc(x.g.full_name)}</td><td>${esc(x.g.cnic)}</td><td>${esc(x.g.phone)}</td><td>${x.count}</td><td>${money(x.spent)}</td><td><button onclick="showGuestHistory('${esc(x.g.id)}')">History / Statement</button></td></tr>`).join('')||'<tr><td colspan="6">No guests found.</td></tr>';$('guestRanking').innerHTML=guestRanking().slice(0,15).map((x,i)=>`<p>${i+1}. <b>${esc(x.g.full_name)}</b> — ${x.count} visits — ${money(x.spent)}</p>`).join('')||'<p class="empty">No customer records.</p>'
 }
 function showGuestHistory(id){
- const g=guests.find(x=>x.id===id);if(!g)return;
- const bs=bookings.filter(b=>b.guest_id===id);
- const ps=payments.filter(p=>bs.some(b=>b.id===p.booking_id));
- openModal('Guest History — '+g.name,`<p class="muted">${esc(g.phone||'')} · CNIC ${esc(g.cnic||'—')}</p><div class="stats-grid"><div class="stat-card"><div class="stat-top">Visits</div><div class="stat-value">${bs.length}</div></div><div class="stat-card"><div class="stat-top">Total Spending</div><div class="stat-value" style="font-size:18px">${money(sum(bs,b=>b.total_amount))}</div></div><div class="stat-card"><div class="stat-top">Balance</div><div class="stat-value" style="font-size:18px">${money(sum(bs,bookingBalance))}</div></div></div><h3 style="margin:16px 0">Booking History</h3><div class="table-wrap"><table><thead><tr><th>Booking</th><th>Room</th><th>Dates</th><th>Amount</th><th>Status</th></tr></thead><tbody>${bs.map(b=>`<tr><td>${esc(b.booking_no||'—')}</td><td>${esc(roomName(b.room_id))}</td><td>${dateFmt(b.check_in)} – ${dateFmt(b.check_out)}</td><td>${money(b.total_amount)}</td><td>${statusText(b.status)}</td></tr>`).join('')||'<tr><td colspan="5">No bookings</td></tr>'}</tbody></table></div><h3 style="margin:16px 0">Payment History</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Note</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${dateFmt((p.created_at||'').slice(0,10))}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method||'')}</td><td>${esc(p.note||'')}</td></tr>`).join('')||'<tr><td colspan="4">No payments</td></tr>'}</tbody></table></div>`);
+ let g=guests.find(x=>String(x.id)===String(id));if(!g)return;let bs=bookings.filter(b=>String(b.guest_id)===String(id));let paid=bs.reduce((s,b)=>s+paidFor(b.id),0),charges=bs.reduce((s,b)=>s+Number(b.total_amount||0),0);
+ let html=`<div class="noticebar"><b>${esc(g.full_name)}</b><br>CNIC: ${esc(g.cnic)} · Phone: ${esc(g.phone)} · Email: ${esc(g.email)}<br>Total visits: ${bs.length} · Total charges: ${money(charges)} · Paid: ${money(paid)} · Balance: ${money(charges-paid)}</div><h3>All Visits</h3><div class="tablewrap"><table><tr><th>Booking</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr>`;html+=bs.map(b=>`<tr><td>${esc(b.booking_no)}</td><td>${esc(b.room_id)}</td><td>${esc(b.check_in)}</td><td>${esc(b.check_out)}</td><td>${money(b.total_amount)}</td><td>${money(paidFor(b.id))}</td><td>${money(Number(b.total_amount)-paidFor(b.id))}</td><td>${esc(b.status)}</td></tr>`).join('')+'</table></div><h3>Payment History</h3>'+payments.filter(p=>bs.some(b=>String(b.id)===String(p.booking_id))).map(p=>`<p>${esc((p.created_at||'').slice(0,10))} · ${money(p.amount)} · ${esc(p.payment_method)} · ${esc(p.note)}</p>`).join('')+`<button onclick="customerReport('${esc(id)}')">Customer Report</button>`;openModal('Customer Statement',html)
 }
-function renderBookings(){
- const q=val('bookingSearch').toLowerCase(),s=val('bookingStatusFilter');
- const list=bookings.filter(b=>(!s||b.status===s)&&(!q||[b.booking_no,guestName(b.guest_id),roomName(b.room_id)].some(x=>String(x).toLowerCase().includes(q)))).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
- $('bookingTable').innerHTML=list.length?list.map(b=>`<tr><td>${esc(b.booking_no||'—')}</td><td>${esc(guestName(b.guest_id))}</td><td>${esc(roomName(b.room_id))}</td><td>${dateFmt(b.check_in)}</td><td>${dateFmt(b.check_out)}</td><td>${money(b.total_amount)}</td><td>${money(paidFor(b.id))}</td><td>${money(bookingBalance(b))}</td><td><span class="${statusClass(b.status)}">${statusText(b.status)}</span></td><td><button class="btn btn-secondary btn-small" onclick="showBooking('${b.id}')">Open</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">No bookings found</td></tr>';
+function customerReport(id){closeModal();$('rGuest').value=String(id);goPage('reports');makeReport()}
+function renderSelectors(){
+ const guestOpts=guests.map(g=>`<option value="${esc(g.id)}">${esc(g.full_name)} — ${esc(g.phone)}</option>`).join('');$('bGuest').innerHTML='<option value="">New guest / enter details</option>'+guestOpts;
+ $('pBooking').innerHTML='<option value="">Select booking</option>'+bookings.filter(b=>!['cancelled','checked_out'].includes(b.status)).map(b=>`<option value="${esc(b.id)}">${esc(b.booking_no)} — ${esc(guestName(b.guest_id))}</option>`).join('');
+ const roomOpts=rooms.map(r=>`<option value="${esc(r.id)}">Room ${esc(r.id)}</option>`).join('');['iRoom','tRoom'].forEach(id=>$(id).innerHTML='<option value="">Select room</option>'+roomOpts);$('iFilter').innerHTML='<option value="">All rooms</option>'+roomOpts;$('rRooms').innerHTML=roomOpts;$('rGuest').innerHTML='<option value="">All customers</option>'+guestOpts;
+ $('rFloor').innerHTML='<option value="">All floors</option>'+[...new Set(rooms.map(r=>r.floor))].map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');let vopts=vendors.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('');['tVendor','vpVendor','rVendor'].forEach(id=>$(id).innerHTML=(id==='rVendor'?'<option value="">All vendors</option>':'<option value="">Select vendor</option>')+vopts)
 }
-function bookingTypeChanged(){
- const type=val('bType');
- $('bookingRateLabel').textContent=type==='Hourly'?'Hourly Rate':'Nightly Rate';
- calculateQuote();
-}
+function filterGuestOptions(){let q=$('guestLookup').value.toLowerCase();$('bGuest').innerHTML='<option value="">New guest / enter details</option>'+guests.filter(g=>(g.full_name+' '+g.phone+' '+g.cnic).toLowerCase().includes(q)).map(g=>`<option value="${esc(g.id)}">${esc(g.full_name)} — ${esc(g.phone)}</option>`).join('')}
+function selectGuest(){let g=guests.find(x=>String(x.id)===String($('bGuest').value));if(!g)return;$('bGuestName').value=g.full_name||'';$('bGuestPhone').value=g.phone||'';$('bGuestCnic').value=g.cnic||'';$('bGuestEmail').value=g.email||''}
+function bookingTypeChanged(){if($('bType').value==='Walk-in'){$('bIn').value=today();$('bInTime').value=nowTime();calculateQuote();updateRoomOptions()}}
+function calculateQuote(){let a=$('bIn').value,b=$('bOut').value;if(!a||!b||b<=a){$('bNights').value='';return}let n=nightsBetween(a,b);$('bNights').value=n;if($('bRate').value!=='')$('bTotal').value=n*Number($('bRate').value)}
 function updateRoomOptions(){
- const a=val('bCheckIn'),z=val('bCheckOut'),selected=val('bRoom');
- const available=rooms.filter(r=>r.status!=='Maintenance'&&(!a||!z||!bookings.some(b=>b.room_id===r.id&&!['cancelled','no_show','checked_out'].includes(b.status)&&overlaps(a,z,b.check_in,b.check_out))));
- $('bRoom').innerHTML='<option value="">Select room</option>'+available.map(r=>`<option value="${r.id}" ${selected===r.id?'selected':''}>${esc(r.room_number||r.name)} — ${money(r.rate||0)}</option>`).join('');
- calculateQuote();
-}
-function calculateQuote(){
- if(!$('bRoom'))return;
- const r=rooms.find(x=>x.id===val('bRoom'));
- const a=val('bCheckIn'),z=val('bCheckOut'),type=val('bType');
- const rate=num('bRate')||Number(r?.rate||0);
- const units=type==='Hourly'?Math.max(1,Number($('bHours')?.value||1)):nightsBetween(a,z);
- const total=Math.max(0,units*rate);
- if($('bRate'))$('bRate').value=rate||'';
- if($('bQuote'))$('bQuote').textContent=money(total);
-}
-function openBookingModal(){
- const opts=rooms.map(r=>`<option value="${r.id}">${esc(r.room_number||r.name)} — ${money(r.rate||0)}</option>`).join('');
- openModal('New Reservation / Walk-in',`<div class="form-grid">
- <div class="field"><label>Booking Type</label><select id="bType" onchange="bookingTypeChanged()"><option value="Nightly">Nightly</option><option value="Hourly">Hourly</option><option value="Walk-in">Walk-in</option></select></div>
- <div class="field"><label>Guest Name *</label><input id="bGuestName" placeholder="Full name"></div>
- <div class="field"><label>Phone *</label><input id="bGuestPhone" type="tel"></div>
- <div class="field"><label>CNIC</label><input id="bGuestCnic"></div>
- <div class="field"><label>Room *</label><select id="bRoom" onchange="calculateQuote()"><option value="">Select room</option>${opts}</select></div>
- <div class="field"><label>Check-in Date *</label><input id="bCheckIn" type="date" value="${today()}" onchange="updateRoomOptions()"></div>
- <div class="field"><label>Check-out Date *</label><input id="bCheckOut" type="date" onchange="updateRoomOptions()"></div>
- <div class="field"><label>Check-in Time</label><input id="bInTime" type="time" value="14:00"></div>
- <div class="field"><label>Check-out Time</label><input id="bOutTime" type="time" value="12:00"></div>
- <div class="field"><label id="bookingRateLabel">Nightly Rate</label><input id="bRate" type="number" min="0" oninput="calculateQuote()"></div>
- <div class="field"><label>Hourly Duration (if hourly)</label><input id="bHours" type="number" min="1" value="3" oninput="calculateQuote()"></div>
- <div class="field"><label>Advance Payment</label><input id="bAdvance" type="number" min="0" value="0"></div>
- <div class="field"><label>Payment Method</label><select id="bMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>JazzCash</option><option>EasyPaisa</option></select></div>
- <div class="field span-2"><label>Special Requests / Notes</label><textarea id="bNotes"></textarea></div>
- </div><div class="panel" style="margin:10px 0"><strong>Estimated Total: <span class="gold" id="bQuote">Rs 0</span></strong></div>
- <div class="modal-actions"><button class="btn btn-primary" onclick="addBooking()">Save Booking</button></div>`);
- $('bCheckOut').value=new Date(Date.now()+86400000).toISOString().slice(0,10);
- $('bRoom').addEventListener('change',()=>{const r=rooms.find(x=>x.id===val('bRoom'));$('bRate').value=r?.rate||0;calculateQuote()});
- updateRoomOptions();
+ let a=$('bIn').value,b=$('bOut').value,old=$('bRoom').value;if(!a||!b||b<=a){$('bRoom').innerHTML='<option value="">Choose valid dates first</option>';return}
+ let available=rooms.filter(r=>r.status!=='maintenance'&&!bookings.some(x=>String(x.room_id)===String(r.id)&&['booked','checked_in'].includes(x.status)&&overlaps(a,b,x.check_in,x.check_out)));
+ $('bRoom').innerHTML='<option value="">Select available room</option>'+available.map(r=>`<option value="${esc(r.id)}">Room ${esc(r.id)} · Floor ${esc(r.floor)} · ${money(r.price)}/day</option>`).join('');if(available.some(r=>String(r.id)===String(old)))$('bRoom').value=old;
+ $('bRoom').onchange=()=>{let r=rooms.find(x=>String(x.id)===String($('bRoom').value));if(r){$('bRate').value=r.price;calculateQuote()}}
 }
 async function addBooking(){
- const name=val('bGuestName'),phone=val('bGuestPhone'),room=val('bRoom'),a=val('bCheckIn'),z=val('bCheckOut');
- if(!name||!phone||!room||!a||!z)return msg('Complete required booking details');
- if(new Date(z)<=new Date(a))return msg('Check-out must be after check-in');
- const r=rooms.find(x=>x.id===room);if(!r)return msg('Select a valid room');
- if(r.status==='Maintenance')return msg('Room is under maintenance');
- const conflict=bookings.some(b=>b.room_id===room&&!['cancelled','no_show','checked_out'].includes(b.status)&&overlaps(a,z,b.check_in,b.check_out));
- if(conflict)return msg('Room already has a booking in these dates');
- const type=val('bType'),rate=num('bRate')||Number(r.rate||0),units=type==='Hourly'?Math.max(1,num('bHours')):nightsBetween(a,z);
- const total=units*rate,advance=num('bAdvance');
- if(advance>total)return msg('Advance cannot exceed total');
  try{
-  const g=await findOrCreateGuest(name,phone,val('bGuestCnic'));
-  const bookingNo='GR-'+Date.now().toString().slice(-9);
-  const payload={booking_no:bookingNo,guest_id:g.id,room_id:room,check_in:a,check_out:z,check_in_time:val('bInTime'),check_out_time:val('bOutTime'),total_amount:total,advance:advance,status:type==='Walk-in'?'checked_in':'confirmed',booking_type:type,notes:val('bNotes'),grace_minutes:30,hourly_rate:type==='Hourly'?rate:null,actual_check_in:type==='Walk-in'?stamp():null};
-  const b=await insertRow('bookings',payload);
-  if(advance>0){
-   try{await insertRow('payments',{booking_id:b.id,amount:advance,payment_method:val('bMethod'),note:'Booking advance'})}
-   catch(e){await db.from('bookings').delete().eq('id',b.id);throw new Error('Booking advance payment failed. Check payments table columns: '+e.message)}
-  }
-  await logActivity('New booking',bookingNo);
-  await refreshAll();closeModal();msg('Booking created: '+bookingNo);
- }catch(e){msg(e.message)}
+ let room_id=$('bRoom').value,check_in=$('bIn').value,check_out=$('bOut').value,check_in_time=$('bInTime').value,check_out_time=$('bOutTime').value,total_amount=Number($('bTotal').value),advance=Number($('bAdvance').value||0),type=$('bType').value;
+ if(!room_id||!check_in||!check_out||!check_in_time||!check_out_time)throw Error('Complete room and date/time fields.');if(check_out<=check_in||stamp(check_out,check_out_time)<=stamp(check_in,check_in_time))throw Error('Check-out must be after check-in.');if(total_amount<=0||advance<0||advance>total_amount)throw Error('Check total and advance amount.');
+ let room=rooms.find(r=>String(r.id)===String(room_id));if(!room||room.status==='maintenance')throw Error('Room unavailable.');if(bookings.some(x=>String(x.room_id)===String(room_id)&&['booked','checked_in'].includes(x.status)&&overlaps(check_in,check_out,x.check_in,x.check_out)))throw Error('Room already has a booking for these dates.');
+ let guest_id=$('bGuest').value;if(!guest_id){let n=$('bGuestName').value.trim(),p=$('bGuestPhone').value.trim(),c=$('bGuestCnic').value.trim(),e=$('bGuestEmail').value.trim();if(!n||!p||!c)throw Error('Guest name, mobile and CNIC required.');guest_id=await findOrCreateGuest(n,p,c,e)}
+ let booking_no='GR-'+Date.now(),status=type==='Walk-in'?'checked_in':'booked',payload={booking_no,guest_id,room_id,check_in,check_out,check_in_time,check_out_time,total_amount,advance,status,booking_type:type,grace_minutes:Number($('bGrace').value||60),hourly_rate:Number($('bHourly').value||0),late_checkout_fee:0};if(type==='Walk-in')payload.actual_check_in=new Date().toISOString();
+ let {data:b,error}=await db.from('bookings').insert(payload).select().single();if(error)throw error;
+ if(advance>0){let p=await db.from('payments').insert({booking_id:b.id,amount:advance,payment_method:'Cash',note:type+' advance'});if(p.error)alert('Booking saved; advance payment needs recording: '+p.error.message)}
+ let rr=await db.from('rooms').update({status:type==='Walk-in'?'occupied':'reserved'}).eq('id',room_id);if(rr.error)alert('Booking saved but room status update failed: '+rr.error.message);
+ clearBookingForm();await refreshAll();$('bookingMessage').textContent='Booking saved successfully.';if(type==='Walk-in')showBookingConfirmation(b.id);else alert('Advance booking saved successfully. Booking: '+booking_no);
+ }catch(e){alert('Booking error: '+e.message)}
 }
-function showBooking(id){
- const b=bookings.find(x=>x.id===id);if(!b)return;
- openModal('Booking '+(b.booking_no||''),`<div class="stats-grid"><div class="stat-card"><div class="stat-top">Total</div><div class="stat-value" style="font-size:18px">${money(b.total_amount)}</div></div><div class="stat-card"><div class="stat-top">Paid</div><div class="stat-value" style="font-size:18px">${money(paidFor(id))}</div></div><div class="stat-card"><div class="stat-top">Balance</div><div class="stat-value" style="font-size:18px">${money(bookingBalance(b))}</div></div></div><p><strong>Guest:</strong> ${esc(guestName(b.guest_id))}</p><p><strong>Phone:</strong> ${esc(guestPhone(b.guest_id))}</p><p><strong>Room:</strong> ${esc(roomName(b.room_id))}</p><p><strong>Stay:</strong> ${dateFmt(b.check_in)} to ${dateFmt(b.check_out)}</p><p><strong>Status:</strong> ${statusText(b.status)}</p><p><strong>Notes:</strong> ${esc(b.notes||'—')}</p><div class="modal-actions"><button class="btn btn-secondary" onclick="receipt('${id}')">Receipt</button><button class="btn btn-secondary" onclick="openBookingWhatsApp('${id}')">WhatsApp</button><button class="btn btn-primary" onclick="closeModal();openPaymentModal('${id}')">Add Payment</button><button class="btn btn-success" onclick="setBookingStatus('${id}','checked_in')">Check In</button><button class="btn btn-success" onclick="setBookingStatus('${id}','checked_out')">Check Out</button><button class="btn btn-danger" onclick="setBookingStatus('${id}','cancelled')">Cancel</button></div>`);
+function clearBookingForm(){['bGuestName','bGuestPhone','bGuestCnic','bGuestEmail','bTotal','bHourly','bRate'].forEach(id=>$(id).value='');$('bGuest').value='';$('guestLookup').value='';$('bAdvance').value='0';$('bGrace').value='60';$('bType').value='Advance';setDefaults();updateRoomOptions()}
+function renderBookings(){
+ let q=($('bookingSearch').value||'').toLowerCase();$('bookingsTable').innerHTML=bookings.filter(b=>(b.booking_no+' '+guestName(b.guest_id)+' '+guestPhone(b.guest_id)+' '+b.room_id).toLowerCase().includes(q)).map(b=>{let paid=paidFor(b.id),bal=Number(b.total_amount)-paid;return `<tr><td>${esc(b.booking_no)}</td><td>${esc(guestName(b.guest_id))}</td><td>${esc(guestPhone(b.guest_id))}</td><td>${esc(b.room_id)}</td><td>${esc(b.check_in)} ${esc(b.check_in_time)}</td><td>${esc(b.check_out)} ${esc(b.check_out_time)}</td><td>${money(b.total_amount)}</td><td>${money(paid)}</td><td>${money(bal)}</td><td>${esc(b.status)}</td><td><div class="actions">${b.status==='booked'?`<button class="success" onclick="setBookingStatus('${esc(b.id)}','checked_in')">Check-in</button>`:''}${b.status==='checked_in'?`<button class="success" onclick="setBookingStatus('${esc(b.id)}','checked_out')">Check-out</button>`:''}${['booked','checked_in'].includes(b.status)?`<button class="danger" onclick="setBookingStatus('${esc(b.id)}','cancelled')">Cancel</button>`:''}<button class="secondary" onclick="receipt('${esc(b.id)}')">Receipt</button><button onclick="openBookingWhatsApp('${esc(b.id)}')">WhatsApp</button></div></td></tr>`}).join('')||'<tr><td colspan="11">No bookings found.</td></tr>'
 }
 async function setBookingStatus(id,status){
- const b=bookings.find(x=>x.id===id);if(!b)return;
- if(status==='checked_out'&&bookingBalance(b)>0&&!confirm('There is an outstanding balance of '+money(bookingBalance(b))+'. Continue checkout?'))return;
- if(status==='cancelled'&&!confirm('Cancel this booking?'))return;
  try{
-  const patch={status};
-  if(status==='checked_in')patch.actual_check_in=stamp();
-  if(status==='checked_out')patch.actual_check_out=stamp();
-  if(status==='cancelled')patch.cancellation_reason=prompt('Cancellation reason (optional):')||'';
-  await updateRow('bookings',id,patch);
-  await logActivity('Booking status changed',b.booking_no+' → '+status);
-  await refreshAll();closeModal();msg('Booking updated');
- }catch(e){msg(e.message)}
+ let b=bookings.find(x=>String(x.id)===String(id));if(!b)throw Error('Booking not found.');let update={status};if(status==='checked_in')update.actual_check_in=new Date().toISOString();
+ if(status==='checked_out'){let actual=new Date(),scheduled=stamp(b.check_out,b.check_out_time||'12:00'),allowed=new Date(scheduled.getTime()+Number(b.grace_minutes??60)*60000),fee=actual>allowed?Math.ceil((actual-allowed)/3600000)*Number(b.hourly_rate||0):0;update.actual_check_out=actual.toISOString();update.late_checkout_fee=fee;update.total_amount=Number(b.total_amount)+fee}
+ let {error}=await db.from('bookings').update(update).eq('id',id);if(error)throw error;
+ if(status==='checked_in'){let r=await db.from('rooms').update({status:'occupied'}).eq('id',b.room_id);if(r.error)throw r.error}
+ else{let other=bookings.some(x=>String(x.id)!==String(id)&&String(x.room_id)===String(b.room_id)&&['booked','checked_in'].includes(x.status));if(!other){let r=await db.from('rooms').update({status:'vacant'}).eq('id',b.room_id);if(r.error)throw r.error}}
+ await refreshAll();if(status==='checked_out')alert('Checkout complete. Late fee: '+money(update.late_checkout_fee||0));if(status==='checked_in')showBookingConfirmation(id);
+ }catch(e){alert(e.message)}
+}
+
+/* BOOKING CONFIRMATION */
+function showBookingConfirmation(id){
+ let b=bookings.find(x=>String(x.id)===String(id));if(!b){alert('Booking details could not be loaded.');return}
+ let g=guests.find(x=>String(x.id)===String(b.guest_id))||{},paid=paidFor(id),balance=Number(b.total_amount||0)-paid;
+ let html=`<div class="confirmation">
+ <div class="confirm-top"><div class="confirm-check">✓</div><h2 class="confirm-title">BOOKING CONFIRMED</h2><div class="small">THE GREYSON SUITES & HOTEL</div><p class="confirm-no">${esc(b.booking_no)}</p><span class="pill pill-occupied">CHECKED IN</span></div>
+ <h3>Guest Information</h3><div class="confirm-grid">
+ <div class="confirm-item"><small>GUEST NAME</small><strong>${esc(g.full_name||'—')}</strong></div>
+ <div class="confirm-item"><small>MOBILE NUMBER</small><strong>${esc(g.phone||'—')}</strong></div>
+ <div class="confirm-item"><small>CNIC</small><strong>${esc(g.cnic||'—')}</strong></div>
+ <div class="confirm-item"><small>EMAIL ADDRESS</small><strong>${esc(g.email||'Not provided')}</strong></div>
+ </div>
+ <h3>Stay Details</h3><div class="confirm-grid">
+ <div class="confirm-item"><small>ROOM</small><strong>Room ${esc(b.room_id)}</strong></div>
+ <div class="confirm-item"><small>BOOKING TYPE</small><strong>${esc(b.booking_type||'Booking')}</strong></div>
+ <div class="confirm-item"><small>CHECK-IN</small><strong>${esc(b.check_in)} · ${esc(b.check_in_time||'')}</strong></div>
+ <div class="confirm-item"><small>CHECK-OUT</small><strong>${esc(b.check_out)} · ${esc(b.check_out_time||'')}</strong></div>
+ </div>
+ <div class="confirm-total"><div class="confirm-total-row"><span>Total Charges</span><strong>${money(b.total_amount)}</strong></div><div class="confirm-total-row"><span>Paid / Advance</span><strong>${money(paid)}</strong></div><div class="confirm-total-row balance"><span>Remaining Balance</span><strong>${money(balance)}</strong></div></div>
+ <div class="confirm-actions no-print"><button onclick="sendBookingEmail('${esc(b.id)}')">✉ Email Confirmation</button><button onclick="openBookingWhatsApp('${esc(b.id)}')">WhatsApp Confirmation</button><button class="secondary" onclick="receipt('${esc(b.id)}')">View / Print Receipt</button><button class="secondary" onclick="closeModal()">Close</button></div>
+ <div class="confirm-contact">Thank you for choosing The Greyson Suites & Hotel.<br>For assistance: <strong>03158480128</strong></div>
+ </div>`;
+ openModal('Booking Confirmation',html)
+}
+function sendBookingEmail(id){
+ let b=bookings.find(x=>String(x.id)===String(id)),g=guests.find(x=>String(x.id)===String(b?.guest_id));if(!b||!g)return alert('Booking or guest not found.');if(!g.email||!g.email.includes('@'))return alert('Guest email address is missing or invalid. Please update the guest record first.');
+ let subject='Booking Confirmation - The Greyson Suites & Hotel';
+ let body=`Dear ${g.full_name},\n\nYour booking at The Greyson Suites & Hotel is confirmed.\n\nBooking Number: ${b.booking_no}\nGuest: ${g.full_name}\nMobile: ${g.phone||''}\nCNIC: ${g.cnic||''}\nRoom: ${b.room_id}\nCheck-in: ${b.check_in} ${b.check_in_time||''}\nCheck-out: ${b.check_out} ${b.check_out_time||''}\nTotal Charges: ${money(b.total_amount)}\nPaid: ${money(paidFor(id))}\nRemaining Balance: ${money(Number(b.total_amount)-paidFor(id))}\n\nFor assistance, contact us at 03158480128.\n\nThank you for choosing The Greyson Suites & Hotel.`;
+ window.location.href='mailto:'+encodeURIComponent(g.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)
 }
 function receipt(id){
- const b=bookings.find(x=>x.id===id);if(!b)return;
- const html=`<html><head><title>Receipt</title><style>body{font-family:Arial;padding:35px;color:#222}h1{color:#92733c}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #ddd}</style></head><body><h1>The Greyson Suites & Hotel</h1><p>Booking Receipt</p><hr><p>Booking: ${esc(b.booking_no)}</p><p>Guest: ${esc(guestName(b.guest_id))}</p><p>Room: ${esc(roomName(b.room_id))}</p><p>Stay: ${dateFmt(b.check_in)} – ${dateFmt(b.check_out)}</p><table><tr><td>Total Amount</td><td>${money(b.total_amount)}</td></tr><tr><td>Paid</td><td>${money(paidFor(id))}</td></tr><tr><td>Balance</td><td>${money(bookingBalance(b))}</td></tr></table><p>Thank you for choosing The Greyson.</p><script>window.print()<\/script></body></html>`;
- const w=window.open('','_blank');if(!w)return msg('Allow popups to print receipt');w.document.write(html);w.document.close();
+ let b=bookings.find(x=>String(x.id)===String(id));if(!b)return;let g=guests.find(x=>String(x.id)===String(b.guest_id))||{},paid=paidFor(id),w=window.open('','_blank');if(!w)return alert('Allow pop-ups to print receipt.');
+ w.document.write(`<html><head><title>Greyson Receipt</title><style>body{font:14px Arial;padding:30px;max-width:700px;margin:auto;color:#18332f}h1{color:#008f78}table{width:100%;border-collapse:collapse}td{padding:12px;border-bottom:1px solid #ddd}button{padding:12px;background:#008f78;color:white;border:0;border-radius:7px}@media print{button{display:none}}</style></head><body><h1>THE GREYSON</h1><h3>SUITES & HOTEL</h3><p>Booking Receipt</p><p><b>Booking:</b> ${esc(b.booking_no)}</p><p><b>Guest:</b> ${esc(g.full_name)}</p><p><b>Mobile:</b> ${esc(g.phone)}</p><p><b>CNIC:</b> ${esc(g.cnic)}</p><p><b>Email:</b> ${esc(g.email)}</p><table><tr><td>Room</td><td>${esc(b.room_id)}</td></tr><tr><td>Check-in</td><td>${esc(b.check_in)} ${esc(b.check_in_time)}</td></tr><tr><td>Check-out</td><td>${esc(b.check_out)} ${esc(b.check_out_time)}</td></tr><tr><td>Total charges</td><td>${money(b.total_amount)}</td></tr><tr><td>Paid</td><td>${money(paid)}</td></tr><tr><td>Balance</td><td>${money(Number(b.total_amount)-paid)}</td></tr></table><p>Contact: 03158480128</p><button onclick="window.print()">Print / Save PDF</button></body></html>`);w.document.close()
 }
 function openBookingWhatsApp(id){
- const b=bookings.find(x=>x.id===id);if(!b)return;
- const phone=guestPhone(b.guest_id).replace(/\D/g,'');
- const text=`The Greyson Suites & Hotel\nBooking: ${b.booking_no}\nGuest: ${guestName(b.guest_id)}\nRoom: ${roomName(b.room_id)}\nCheck-in: ${b.check_in}\nCheck-out: ${b.check_out}\nTotal: ${money(b.total_amount)}\nStatus: ${statusText(b.status)}`;
- window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(text),'_blank');
-}
-function renderPayments(){
- const q=val('paymentSearch').toLowerCase();
- const list=payments.filter(p=>[p.payment_method,p.note,guestName(bookings.find(b=>b.id===p.booking_id)?.guest_id)].some(x=>String(x||'').toLowerCase().includes(q)));
- $('paymentReceived').textContent=money(sum(payments.filter(p=>p.payment_type!=='refund'),p=>p.amount));
- $('paymentRefunds').textContent=money(sum(payments.filter(p=>p.payment_type==='refund'),p=>p.amount));
- $('paymentOutstanding').textContent=money(sum(bookings.filter(b=>!['cancelled','no_show'].includes(b.status)),bookingBalance));
- $('paymentCount').textContent=payments.length;
- $('paymentTable').innerHTML=list.length?list.map(p=>{const b=bookings.find(x=>x.id===p.booking_id);return `<tr><td>${dateFmt((p.created_at||'').slice(0,10))}</td><td>${esc(b?.booking_no||'—')}</td><td>${esc(guestName(b?.guest_id))}</td><td>${esc(p.payment_method||'Cash')}</td><td>${esc(p.reference||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.note||'')}</td></tr>`}).join(''):'<tr><td colspan="7" class="empty">No payments</td></tr>';
-}
-function openPaymentModal(id=''){
- const opts=bookings.filter(b=>!['cancelled','no_show'].includes(b.status)).map(b=>`<option value="${b.id}" ${b.id===id?'selected':''}>${esc(b.booking_no)} — ${esc(guestName(b.guest_id))} — ${money(bookingBalance(b))} due</option>`).join('');
- openModal('Record Payment',`<div class="form-grid"><div class="field span-2"><label>Booking</label><select id="payBooking">${opts}</select></div><div class="field"><label>Amount *</label><input id="payAmount" type="number" min="1"></div><div class="field"><label>Payment Type</label><select id="payType"><option value="payment">Payment</option><option value="refund">Refund</option></select></div><div class="field"><label>Method</label><select id="payMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>JazzCash</option><option>EasyPaisa</option></select></div><div class="field"><label>Reference</label><input id="payReference"></div><div class="field span-2"><label>Note</label><textarea id="payNote"></textarea></div></div><div class="modal-actions"><button class="btn btn-primary" onclick="addPayment()">Save Payment</button></div>`);
+ let b=bookings.find(x=>String(x.id)===String(id)),g=guests.find(x=>String(x.id)===String(b?.guest_id));if(!b||!g)return;let phone=String(g.phone||'').replace(/\D/g,'');if(phone.startsWith('0'))phone='92'+phone.slice(1);else if(phone.startsWith('3'))phone='92'+phone;
+ let text=`Dear ${g.full_name}, your booking at The Greyson Suites & Hotel is confirmed.\nBooking: ${b.booking_no}\nRoom: ${b.room_id}\nCheck-in: ${b.check_in} ${b.check_in_time||''}\nCheck-out: ${b.check_out} ${b.check_out_time||''}\nTotal: ${money(b.total_amount)}\nPaid: ${money(paidFor(id))}\nBalance: ${money(Number(b.total_amount)-paidFor(id))}\nContact: 03158480128`;if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(text),'_blank');else alert('Guest phone missing.')
 }
 async function addPayment(){
- const id=val('payBooking'),amount=num('payAmount'),type=val('payType');
- const b=bookings.find(x=>x.id===id);
- if(!b||amount<=0)return msg('Select booking and enter amount');
- if(type==='payment'&&amount>bookingBalance(b))return msg('Amount exceeds outstanding balance');
- if(type==='refund'&&amount>paidFor(id))return msg('Refund exceeds amount paid');
- try{
-  await insertRow('payments',{booking_id:id,amount,payment_method:val('payMethod'),payment_type:type,reference:val('payReference'),note:val('payNote')});
-  await logActivity(type==='refund'?'Payment refund':'Payment received',b.booking_no+' '+money(amount));
-  await refreshAll();closeModal();msg('Payment recorded');
- }catch(e){msg(e.message)}
+ try{let booking_id=$('pBooking').value,amount=Number($('pAmount').value);if(!booking_id||amount<=0)throw Error('Select booking and enter valid amount.');let b=bookings.find(x=>String(x.id)===String(booking_id));if(!b)throw Error('Booking not found.');if(amount>Number(b.total_amount)-paidFor(booking_id))throw Error('Payment exceeds balance.');
+ let {error}=await db.from('payments').insert({booking_id,amount,payment_method:$('pMethod').value,note:$('pNote').value.trim()});if(error)throw error;$('pAmount').value='';$('pNote').value='';await refreshAll();alert('Payment saved.')
+ }catch(e){alert(e.message)}
 }
-
-/* HOUSEKEEPING */
-function renderHousekeeping(){
- const f=val('housekeepingFilter');
- const list=housekeeping.filter(x=>!f||x.status===f);
- $('housekeepingTable').innerHTML=list.length?list.map(x=>`<tr><td>${esc(roomName(x.room_id))}</td><td>${esc(x.task||x.description||'Cleaning')}</td><td>${esc(x.assigned_to||'—')}</td><td>${esc(x.priority||'Normal')}</td><td><span class="${statusClass(x.status)}">${esc(x.status||'Dirty')}</span></td><td>${dateFmt((x.updated_at||x.created_at||'').slice(0,10))}</td><td><button class="btn btn-secondary btn-small" onclick="updateHousekeeping('${x.id}')">Update</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No housekeeping tasks</td></tr>';
-}
-function openHousekeepingModal(){
- openModal('New Housekeeping Task',`<div class="form-grid"><div class="field"><label>Room</label><select id="hkRoom">${rooms.map(r=>`<option value="${r.id}">${esc(roomName(r.id))}</option>`).join('')}</select></div><div class="field"><label>Assigned To</label><input id="hkAssigned"></div><div class="field"><label>Task</label><select id="hkTask"><option>Room Cleaning</option><option>Bathroom Cleaning</option><option>Linen Change</option><option>Deep Cleaning</option><option>Inspection</option></select></div><div class="field"><label>Priority</label><select id="hkPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div></div><div class="modal-actions"><button class="btn btn-primary" onclick="addHousekeeping()">Save Task</button></div>`);
-}
-async function addHousekeeping(){
- try{await insertRow('housekeeping_tasks',{room_id:val('hkRoom'),task:val('hkTask'),assigned_to:val('hkAssigned'),priority:val('hkPriority'),status:'Dirty'});await refreshAll();closeModal();msg('Task created')}
- catch(e){msg(e.message)}
-}
-async function updateHousekeeping(id){
- const x=housekeeping.find(a=>a.id===id);if(!x)return;
- const status=prompt('Enter status: Dirty, In Progress, Clean',x.status||'Dirty');if(!status)return;
- try{await updateRow('housekeeping_tasks',id,{status});await refreshAll();msg('Housekeeping updated')}
- catch(e){msg(e.message)}
-}
-
-/* INVENTORY */
-function renderInventory(){
- const q=val('inventorySearch').toLowerCase(),r=val('inventoryRoomFilter');
- const list=inventory.filter(x=>(!q||String(x.item_name||x.name||'').toLowerCase().includes(q))&&(!r||x.room_id===r));
- $('inventoryTable').innerHTML=list.length?list.map(x=>`<tr><td>${esc(x.item_name||x.name||'')}</td><td>${esc(x.room_id?roomName(x.room_id):'General Stock')}</td><td>${Number(x.quantity||0)}</td><td>${esc(x.unit||'pcs')}</td><td>${esc(x.condition||'Good')}</td><td>${dateFmt((x.updated_at||x.created_at||'').slice(0,10))}</td><td><button class="btn btn-secondary btn-small" onclick="adjustInventory('${x.id}')">Adjust</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No inventory items</td></tr>';
-}
-function openInventoryModal(){
- openModal('Add Inventory Item',`<div class="form-grid"><div class="field"><label>Item Name *</label><input id="invName"></div><div class="field"><label>Room</label><select id="invRoom"><option value="">General Stock</option>${rooms.map(r=>`<option value="${r.id}">${esc(roomName(r.id))}</option>`).join('')}</select></div><div class="field"><label>Quantity</label><input id="invQty" type="number" min="0" value="1"></div><div class="field"><label>Unit</label><input id="invUnit" value="pcs"></div><div class="field"><label>Condition</label><select id="invCondition"><option>Good</option><option>Used</option><option>Damaged</option><option>Missing</option></select></div><div class="field"><label>Purchase Cost</label><input id="invCost" type="number" min="0"></div></div><div class="modal-actions"><button class="btn btn-primary" onclick="addInventory()">Save Item</button></div>`);
-}
-async function addInventory(){
- if(!val('invName'))return msg('Item name required');
- try{
-  const row=await insertRow('room_inventory',{item_name:val('invName'),room_id:val('invRoom')||null,quantity:num('invQty'),unit:val('invUnit'),condition:val('invCondition'),purchase_cost:num('invCost')});
-  try{await insertRow('inventory_movements',{inventory_id:row.id,quantity_change:num('invQty'),movement_type:'Initial Stock',note:'Initial entry'})}catch(e){console.warn(e.message)}
-  await refreshAll();closeModal();msg('Inventory item added');
- }catch(e){msg(e.message)}
-}
-async function adjustInventory(id){
- const x=inventory.find(a=>a.id===id);if(!x)return;
- const delta=Number(prompt('Enter quantity adjustment (+/-):','0'));if(!Number.isFinite(delta)||delta===0)return;
- if(Number(x.quantity||0)+delta<0)return msg('Stock cannot be negative');
- try{
-  await updateRow('room_inventory',id,{quantity:Number(x.quantity||0)+delta});
-  try{await insertRow('inventory_movements',{inventory_id:id,quantity_change:delta,movement_type:'Adjustment',note:'Manual stock adjustment'})}catch(e){console.warn(e.message)}
-  await refreshAll();msg('Stock adjusted');
- }catch(e){msg(e.message)}
-}
-
-/* MAINTENANCE */
-function renderMaintenance(){
- $('maintenanceTable').innerHTML=maintenance.length?maintenance.map(x=>`<tr><td>${dateFmt((x.created_at||'').slice(0,10))}</td><td>${esc(roomName(x.room_id))}</td><td>${esc(x.issue||x.description||'')}</td><td>${esc(x.priority||'Normal')}</td><td>${money(x.cost||0)}</td><td><span class="${statusClass(x.status)}">${statusText(x.status||'Pending')}</span></td><td><button class="btn btn-secondary btn-small" onclick="updateMaintenance('${x.id}')">Update</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No maintenance requests</td></tr>';
-}
-function openMaintenanceModal(){
- openModal('Maintenance Complaint',`<div class="form-grid"><div class="field"><label>Room</label><select id="mtRoom">${rooms.map(r=>`<option value="${r.id}">${esc(roomName(r.id))}</option>`).join('')}</select></div><div class="field"><label>Priority</label><select id="mtPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div><div class="field span-2"><label>Issue Description</label><textarea id="mtIssue"></textarea></div><div class="field"><label>Estimated Cost</label><input id="mtCost" type="number" min="0"></div><div class="field"><label>Block Room?</label><select id="mtBlock"><option value="no">No</option><option value="yes">Yes</option></select></div></div><div class="modal-actions"><button class="btn btn-primary" onclick="addMaintenance()">Save Complaint</button></div>`);
-}
-async function addMaintenance(){
- const room=val('mtRoom');if(!room||!val('mtIssue'))return msg('Room and issue are required');
- try{
-  await insertRow('maintenance_requests',{room_id:room,issue:val('mtIssue'),priority:val('mtPriority'),cost:num('mtCost'),status:'Pending'});
-  if(val('mtBlock')==='yes')await updateRow('rooms',room,{status:'Maintenance'});
-  await refreshAll();closeModal();msg('Maintenance request created');
- }catch(e){msg(e.message)}
-}
-async function updateMaintenance(id){
- const x=maintenance.find(a=>a.id===id);if(!x)return;
- const status=prompt('Enter status: Pending, In Progress, Completed',x.status||'Pending');if(!status)return;
- try{
-  await updateRow('maintenance_requests',id,{status});
-  if(status==='Completed'&&x.room_id){const r=rooms.find(a=>a.id===x.room_id);if(r?.status==='Maintenance')await updateRow('rooms',r.id,{status:'Available'})}
-  await refreshAll();msg('Maintenance updated');
- }catch(e){msg(e.message)}
-}
-
-/* END OF PART 2 — PART 3 CONTINUES */
-</script>
-
-<script>
-/* =========================
-   PART 3/3 — ACCOUNTS, REPORTS & FINAL SETUP
-========================= */
-
-/* EXPENSES */
-function renderExpenses(){
- const q=val('expenseSearch').toLowerCase(),cat=val('expenseCategoryFilter');
- const list=expenses.filter(x=>(!cat||x.category===cat)&&(!q||[x.category,x.description,x.vendor].some(v=>String(v||'').toLowerCase().includes(q))));
- $('expenseTable').innerHTML=list.length?list.map(x=>`<tr><td>${dateFmt((x.expense_date||x.created_at||'').slice(0,10))}</td><td>${esc(x.category||'Other')}</td><td>${esc(x.description||'—')}</td><td>${esc(x.vendor||'—')}</td><td>${esc(x.payment_method||'Cash')}</td><td>${money(x.amount)}</td><td><button class="btn btn-secondary btn-small" onclick="viewExpense('${x.id}')">View</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No expenses found</td></tr>';
-}
-function openExpenseModal(){
- openModal('Record Expense',`<div class="form-grid">
- <div class="field"><label>Date</label><input id="exDate" type="date" value="${today()}"></div>
- <div class="field"><label>Category</label><select id="exCategory"><option>Utilities</option><option>Salary</option><option>Repairs</option><option>Supplies</option><option>Housekeeping</option><option>Marketing</option><option>Transport</option><option>Other</option></select></div>
- <div class="field span-2"><label>Description *</label><input id="exDescription"></div>
- <div class="field"><label>Vendor / Paid To</label><input id="exVendor"></div>
- <div class="field"><label>Amount *</label><input id="exAmount" type="number" min="1"></div>
- <div class="field"><label>Payment Method</label><select id="exMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>JazzCash</option><option>EasyPaisa</option></select></div>
- <div class="field"><label>Reference</label><input id="exReference"></div>
- <div class="field span-2"><label>Notes</label><textarea id="exNotes"></textarea></div>
- </div><div class="modal-actions"><button class="btn btn-primary" onclick="addExpense()">Save Expense</button></div>`);
-}
+function renderPayments(){$('paymentsTable').innerHTML=payments.map(p=>{let b=bookings.find(x=>String(x.id)===String(p.booking_id));return `<tr><td>${esc((p.created_at||'').slice(0,10))}</td><td>${esc(b?.booking_no)}</td><td>${esc(guestName(b?.guest_id))}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)}</td><td>${esc(p.note)}</td></tr>`}).join('')||'<tr><td colspan="6">No payments.</td></tr>'}
 async function addExpense(){
- if(!val('exDescription')||num('exAmount')<=0)return msg('Description and valid amount required');
- try{
-  await insertRow('expenses',{expense_date:val('exDate'),category:val('exCategory'),description:val('exDescription'),vendor:val('exVendor'),amount:num('exAmount'),payment_method:val('exMethod'),reference:val('exReference'),notes:val('exNotes')});
-  await logActivity('Expense recorded',val('exDescription')+' '+money(num('exAmount')));
-  await refreshAll();closeModal();msg('Expense saved');
- }catch(e){msg(e.message)}
+ try{let title=$('eTitle').value.trim(),amount=Number($('eAmount').value);if(!title||amount<=0)throw Error('Enter title and valid amount.');let {error}=await db.from('expenses').insert({title,amount,category:$('eCategory').value,expense_date:$('eDate').value||today(),note:$('eNote').value.trim()});if(error)throw error;['eTitle','eAmount','eNote'].forEach(id=>$(id).value='');await refreshAll();alert('Expense saved.')}catch(e){alert(e.message)}
 }
-function viewExpense(id){
- const x=expenses.find(a=>a.id===id);if(!x)return;
- openModal('Expense Details',`<p><b>Date:</b> ${dateFmt((x.expense_date||x.created_at||'').slice(0,10))}</p><p><b>Category:</b> ${esc(x.category)}</p><p><b>Description:</b> ${esc(x.description)}</p><p><b>Vendor:</b> ${esc(x.vendor||'—')}</p><p><b>Amount:</b> ${money(x.amount)}</p><p><b>Method:</b> ${esc(x.payment_method||'Cash')}</p><p><b>Reference:</b> ${esc(x.reference||'—')}</p><p><b>Notes:</b> ${esc(x.notes||'—')}</p>`);
+function renderExpenses(){$('expensesTable').innerHTML=expenses.map(e=>`<tr><td>${esc(e.expense_date)}</td><td>${esc(e.title)}</td><td>${esc(e.category)}</td><td>${money(e.amount)}</td><td>${esc(e.note)}</td></tr>`).join('')||'<tr><td colspan="5">No expenses.</td></tr>'}
+async function addInventory(){
+ try{let item_name=$('iName').value.trim(),room_id=$('iRoom').value,quantity=Number($('iQty').value);if(!room_id||!item_name||quantity<=0)throw Error('Select room, item name and valid quantity.');let row={room_id,item_name,category:$('iCategory').value,quantity,item_condition:$('iCondition').value,purchase_date:$('iDate').value||null,unit_cost:Number($('iCost').value||0),notes:$('iNotes').value.trim()};
+ let {data,error}=await db.from('room_inventory').insert(row).select().single();if(error)throw error;let movement=await db.from('inventory_movements').insert({inventory_id:data.id,room_id,movement_type:'Added',quantity,note:'Initial stock entry'});if(movement.error)alert('Item saved; movement log failed: '+movement.error.message);
+ ['iName','iNotes'].forEach(id=>$(id).value='');$('iQty').value=1;$('iCost').value=0;await refreshAll();alert('Inventory item saved.')
+ }catch(e){alert(e.message)}
 }
-
-/* VENDORS & PURCHASES */
-function vendorDue(id){
- const bought=sum(purchases.filter(x=>x.vendor_id===id),x=>x.amount);
- const paid=sum(vendorPayments.filter(x=>x.vendor_id===id),x=>x.amount);
- return bought-paid;
+function renderInventory(){let room=$('iFilter')?.value||'',q=($('iSearch')?.value||'').toLowerCase();$('inventoryTable').innerHTML=inventory.filter(x=>(!room||String(x.room_id)===room)&&(x.item_name+' '+x.category+' '+x.item_condition).toLowerCase().includes(q)).map(x=>`<tr><td>${esc(x.room_id)}</td><td>${esc(x.item_name)}</td><td>${esc(x.category)}</td><td>${esc(x.quantity)}</td><td>${esc(x.item_condition)}</td><td>${money(x.unit_cost)}</td><td>${esc(x.notes)}</td><td><button onclick="adjustInventory('${esc(x.id)}')">Update</button><button class="danger" onclick="archiveInventory('${esc(x.id)}')">Archive</button></td></tr>`).join('')||'<tr><td colspan="8">No inventory records.</td></tr>'}
+async function adjustInventory(id){
+ let x=inventory.find(i=>String(i.id)===String(id));if(!x)return;let q=prompt('New quantity for '+x.item_name,x.quantity);if(q===null)return;let qty=Number(q);if(!Number.isInteger(qty)||qty<0)return alert('Enter a whole number zero or greater.');let condition=prompt('Condition: New / Good / Needs Repair / Damaged / Missing',x.item_condition);if(condition===null)return;let note=prompt('Reason for stock/condition update','Stock check');if(note===null)return;
+ try{let {error}=await db.from('room_inventory').update({quantity:qty,item_condition:condition,notes:note}).eq('id',id);if(error)throw error;let movement=await db.from('inventory_movements').insert({inventory_id:id,room_id:x.room_id,movement_type:'Adjustment',quantity:qty-Number(x.quantity),note});if(movement.error)alert('Inventory updated; movement log failed: '+movement.error.message);await refreshAll();alert('Inventory updated.')}catch(e){alert(e.message)}
 }
-function renderVendors(){
- $('vendorTable').innerHTML=vendors.length?vendors.map(v=>{
- const bought=sum(purchases.filter(x=>x.vendor_id===v.id),x=>x.amount);
- const paid=sum(vendorPayments.filter(x=>x.vendor_id===v.id),x=>x.amount);
- return `<tr><td><strong>${esc(v.name)}</strong></td><td>${esc(v.phone||'—')}</td><td>${money(bought)}</td><td>${money(paid)}</td><td>${money(bought-paid)}</td><td><button class="btn btn-secondary btn-small" onclick="vendorStatement('${v.id}')">Statement</button><button class="btn btn-primary btn-small" style="margin-left:4px" onclick="payVendor('${v.id}')">Pay</button></td></tr>`;
- }).join(''):'<tr><td colspan="6" class="empty">No vendors added</td></tr>';
- $('purchaseTable').innerHTML=purchases.length? purchases.map(x=>`<tr><td>${dateFmt((x.purchase_date||x.created_at||'').slice(0,10))}</td><td>${esc(vendors.find(v=>v.id===x.vendor_id)?.name||'—')}</td><td>${esc(x.invoice_no||'—')}</td><td>${esc(x.description||'—')}</td><td>${money(x.amount)}</td><td>${esc(x.status||'Recorded')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No purchases recorded</td></tr>';
-}
-function openVendorModal(){
- openModal('Add Vendor',`<div class="form-grid"><div class="field"><label>Vendor Name *</label><input id="vName"></div><div class="field"><label>Phone</label><input id="vPhone"></div><div class="field"><label>Email</label><input id="vEmail"></div><div class="field"><label>Contact Person</label><input id="vContact"></div><div class="field span-2"><label>Address</label><textarea id="vAddress"></textarea></div></div><div class="modal-actions"><button class="btn btn-primary" onclick="addVendor()">Save Vendor</button></div>`);
-}
+async function archiveInventory(id){if(!confirm('Archive this item? It will be hidden from active inventory, not permanently deleted.'))return;let {error}=await db.from('room_inventory').update({archived_at:new Date().toISOString()}).eq('id',id);if(error)return alert(error.message);await refreshAll()}
 async function addVendor(){
- if(!val('vName'))return msg('Vendor name required');
- try{
-  await insertRow('vendors',{name:val('vName'),phone:val('vPhone'),email:val('vEmail'),contact_person:val('vContact'),address:val('vAddress')});
-  await refreshAll();closeModal();msg('Vendor added');
- }catch(e){msg(e.message)}
-}
-function openPurchaseModal(){
- if(!vendors.length)return msg('Add a vendor first');
- openModal('Record Purchase',`<div class="form-grid"><div class="field"><label>Vendor</label><select id="pVendor">${vendors.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select></div><div class="field"><label>Purchase Date</label><input id="pDate" type="date" value="${today()}"></div><div class="field"><label>Invoice Number</label><input id="pInvoice"></div><div class="field"><label>Amount *</label><input id="pAmount" type="number" min="1"></div><div class="field span-2"><label>Description</label><textarea id="pDescription"></textarea></div><div class="field"><label>Initial Payment</label><input id="pPaid" type="number" min="0" value="0"></div><div class="field"><label>Payment Method</label><select id="pMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option></select></div></div><div class="modal-actions"><button class="btn btn-primary" onclick="addPurchase()">Save Purchase</button></div>`);
+ try{let name=$('vName').value.trim();if(!name)throw Error('Vendor name required.');let {error}=await db.from('vendors').insert({name,phone:$('vPhone').value.trim(),email:$('vEmail').value.trim(),address:$('vAddress').value.trim(),notes:$('vNotes').value.trim()});if(error)throw error;['vName','vPhone','vEmail','vAddress','vNotes'].forEach(id=>$(id).value='');await refreshAll();alert('Vendor saved.')}catch(e){alert(e.message)}
 }
 async function addPurchase(){
- const amount=num('pAmount'),paid=num('pPaid');
- if(!val('pVendor')||amount<=0||paid<0||paid>amount)return msg('Check purchase amount and payment');
- try{
-  const p=await insertRow('vendor_transactions',{vendor_id:val('pVendor'),purchase_date:val('pDate'),invoice_no:val('pInvoice'),description:val('pDescription'),amount,status:paid===amount?'Paid':'Pending'});
-  if(paid>0)await insertRow('vendor_payments',{vendor_id:val('pVendor'),transaction_id:p.id,amount:paid,payment_method:val('pMethod'),note:'Initial purchase payment'});
-  await logActivity('Purchase recorded',val('pInvoice')+' '+money(amount));
-  await refreshAll();closeModal();msg('Purchase saved');
- }catch(e){msg(e.message)}
+ try{let vendor_id=$('tVendor').value,title=$('tTitle').value.trim(),amount=Number($('tAmount').value);if(!vendor_id||!title||amount<=0)throw Error('Select vendor, description and valid amount.');let {error}=await db.from('vendor_transactions').insert({vendor_id,room_id:$('tRoom').value||null,title,category:$('tCategory').value,quantity:Number($('tQty').value||1),amount,transaction_date:$('tDate').value||today(),note:$('tNote').value.trim()});if(error)throw error;['tTitle','tAmount','tNote'].forEach(id=>$(id).value='');$('tQty').value=1;await refreshAll();alert('Purchase saved.')}catch(e){alert(e.message)}
 }
-async function payVendor(id){
- const due=vendorDue(id);
- if(due<=0)return msg('No outstanding balance');
- const amount=Number(prompt('Outstanding: '+money(due)+'\nEnter payment amount:'));
- if(!Number.isFinite(amount)||amount<=0||amount>due)return msg('Invalid payment amount');
- const method=prompt('Payment method: Cash / Bank Transfer / Card','Cash')||'Cash';
- try{
-  await insertRow('vendor_payments',{vendor_id:id,amount,payment_method:method,note:'Vendor payment'});
-  await refreshAll();msg('Vendor payment saved');
- }catch(e){msg(e.message)}
+async function payVendor(){
+ try{let vendor_id=$('vpVendor').value,amount=Number($('vpAmount').value);if(!vendor_id||amount<=0)throw Error('Select vendor and valid payment amount.');let due=purchases.filter(p=>String(p.vendor_id)===String(vendor_id)).reduce((s,p)=>s+Number(p.amount),0)-vendorPayments.filter(p=>String(p.vendor_id)===String(vendor_id)).reduce((s,p)=>s+Number(p.amount),0);if(amount>due)throw Error('Payment exceeds vendor outstanding balance of '+money(due));let {error}=await db.from('vendor_payments').insert({vendor_id,amount,payment_method:$('vpMethod').value,payment_date:$('vpDate').value||today(),note:$('vpNote').value.trim()});if(error)throw error;$('vpAmount').value='';$('vpNote').value='';await refreshAll();alert('Vendor payment saved.')}catch(e){alert(e.message)}
 }
-function vendorStatement(id){
- const v=vendors.find(x=>x.id===id);if(!v)return;
- const ps=purchases.filter(x=>x.vendor_id===id),pays=vendorPayments.filter(x=>x.vendor_id===id);
- openModal('Vendor Statement — '+v.name,`<div class="stats-grid"><div class="stat-card"><div class="stat-top">Purchases</div><div class="stat-value" style="font-size:18px">${money(sum(ps,x=>x.amount))}</div></div><div class="stat-card"><div class="stat-top">Paid</div><div class="stat-value" style="font-size:18px">${money(sum(pays,x=>x.amount))}</div></div><div class="stat-card"><div class="stat-top">Balance</div><div class="stat-value" style="font-size:18px">${money(vendorDue(id))}</div></div></div><h3>Purchase History</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice</th><th>Description</th><th>Amount</th></tr></thead><tbody>${ps.map(x=>`<tr><td>${dateFmt((x.purchase_date||x.created_at||'').slice(0,10))}</td><td>${esc(x.invoice_no||'—')}</td><td>${esc(x.description||'—')}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table></div><h3 style="margin-top:20px">Payment History</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${pays.map(x=>`<tr><td>${dateFmt((x.created_at||'').slice(0,10))}</td><td>${esc(x.payment_method||'Cash')}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table></div>`);
+function vendorDue(id){let bill=purchases.filter(p=>String(p.vendor_id)===String(id)).reduce((s,p)=>s+Number(p.amount),0),paid=vendorPayments.filter(p=>String(p.vendor_id)===String(id)).reduce((s,p)=>s+Number(p.amount),0);return {bill,paid,balance:bill-paid}}
+function renderVendors(){
+ $('vendorsTable').innerHTML=vendors.map(v=>{let d=vendorDue(v.id);return `<tr><td>${esc(v.name)}</td><td>${esc(v.phone)}</td><td>${money(d.bill)}</td><td>${money(d.paid)}</td><td>${money(d.balance)}</td><td><button onclick="vendorStatement('${esc(v.id)}')">Statement</button></td></tr>`}).join('')||'<tr><td colspan="6">No vendors registered.</td></tr>';
+ $('purchasesTable').innerHTML=purchases.map(p=>`<tr><td>${esc(p.transaction_date)}</td><td>${esc(vendors.find(v=>String(v.id)===String(p.vendor_id))?.name)}</td><td>${esc(p.title)}</td><td>${esc(p.room_id||'-')}</td><td>${money(p.amount)}</td><td><button class="danger" onclick="archivePurchase('${esc(p.id)}')">Archive</button></td></tr>`).join('')||'<tr><td colspan="6">No purchases.</td></tr>'
 }
-
-/* INVESTMENT REGISTER */
-function renderInvestments(){
- const total=sum(investments,x=>x.amount);
- const setup=sum(investments.filter(x=>x.category==='Setup & Renovation'),x=>x.amount);
- const assets=sum(investments.filter(x=>x.category==='Furniture & Equipment'),x=>x.amount);
- const operating=sum(investments.filter(x=>x.category==='Initial Operations'),x=>x.amount);
- $('totalInvestment').textContent=money(total);
- $('setupInvestment').textContent=money(setup);
- $('assetInvestment').textContent=money(assets);
- $('operatingInvestment').textContent=money(operating);
- $('investmentTable').innerHTML=investments.length?investments.map(x=>`<tr><td>${dateFmt((x.investment_date||x.created_at||'').slice(0,10))}</td><td>${esc(x.category)}</td><td>${esc(x.description||'—')}</td><td>${money(x.amount)}</td><td>${esc(x.recorded_by||currentProfile?.full_name||'—')}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No investment entries</td></tr>';
-}
-function openInvestmentModal(){
- openModal('Record Owner Investment',`<div class="form-grid"><div class="field"><label>Date</label><input id="iDate" type="date" value="${today()}"></div><div class="field"><label>Category</label><select id="iCategory"><option>Owner Capital</option><option>Setup & Renovation</option><option>Furniture & Equipment</option><option>Initial Operations</option><option>Other Investment</option></select></div><div class="field span-2"><label>Description</label><textarea id="iDescription"></textarea></div><div class="field"><label>Amount *</label><input id="iAmount" type="number" min="1"></div><div class="field"><label>Payment Method</label><select id="iMethod"><option>Cash</option><option>Bank Transfer</option><option>Other</option></select></div></div><div class="modal-actions"><button class="btn btn-primary" onclick="addInvestment()">Save Investment</button></div>`);
-}
-async function addInvestment(){
- if(num('iAmount')<=0)return msg('Enter a valid amount');
- try{
-  await insertRow('investments',{investment_date:val('iDate'),category:val('iCategory'),description:val('iDescription'),amount:num('iAmount'),payment_method:val('iMethod'),recorded_by:currentProfile?.full_name||currentUser?.email||''});
-  await logActivity('Owner investment recorded',money(num('iAmount')));
-  await refreshAll();closeModal();msg('Investment recorded');
- }catch(e){msg(e.message)}
-}
-
-/* CALENDAR */
-function calendarMove(n){
- if(val('calendarView')==='week')calendarDate.setDate(calendarDate.getDate()+n*7);
- else calendarDate.setMonth(calendarDate.getMonth()+n);
- renderCalendar();
-}
-function calendarToday(){calendarDate=new Date();renderCalendar()}
-function renderCalendar(){
- if(!$('calendarGrid'))return;
- const view=val('calendarView')||'month';
- const filter=val('calendarRoomFilter');
- let start,end;
- if(view==='month'){
-  start=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),1);
-  start.setDate(1-start.getDay());
-  end=new Date(start);end.setDate(start.getDate()+41);
-  $('calendarTitle').textContent=calendarDate.toLocaleDateString('en-PK',{month:'long',year:'numeric'});
- }else{
-  start=new Date(calendarDate);start.setDate(start.getDate()-start.getDay());
-  end=new Date(start);end.setDate(start.getDate()+6);
-  $('calendarTitle').textContent=dateFmt(start.toISOString().slice(0,10))+' — '+dateFmt(end.toISOString().slice(0,10));
- }
- const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
- let html=days.map(d=>`<div class="muted" style="text-align:center;padding:8px;font-size:10px">${d}</div>`).join('');
- const count=view==='month'?42:7;
- for(let i=0;i<count;i++){
-  const d=new Date(start);d.setDate(start.getDate()+i);
-  const iso=d.toISOString().slice(0,10);
-  const events=bookings.filter(b=>(!filter||b.room_id===filter)&&!['cancelled','no_show'].includes(b.status)&&b.check_in<=iso&&b.check_out>iso);
-  html+=`<div class="calendar-day ${iso===today()?'today':''} ${view==='month'&&d.getMonth()!==calendarDate.getMonth()?'muted-day':''}"><strong>${d.getDate()}</strong>${events.slice(0,3).map(b=>`<div class="calendar-booking" title="${esc(guestName(b.guest_id))}">${esc(roomName(b.room_id))} · ${esc(guestName(b.guest_id))}</div>`).join('')}${events.length>3?`<div class="muted">+${events.length-3} more</div>`:''}</div>`;
- }
- $('calendarGrid').innerHTML=html;
-}
+function vendorStatement(id){let v=vendors.find(x=>String(x.id)===String(id));if(!v)return;let ps=purchases.filter(p=>String(p.vendor_id)===String(id)),pays=vendorPayments.filter(p=>String(p.vendor_id)===String(id)),d=vendorDue(id);let html=`<div class="noticebar">${esc(v.name)} · ${esc(v.phone)}<br>Purchases ${money(d.bill)} · Paid ${money(d.paid)} · Outstanding ${money(d.balance)}</div><h3>Purchases</h3>`+ps.map(p=>`<p>${esc(p.transaction_date)} · ${esc(p.title)} · ${money(p.amount)}</p>`).join('')+'<h3>Payments</h3>'+pays.map(p=>`<p>${esc(p.payment_date)} · ${money(p.amount)} · ${esc(p.payment_method)}</p>`).join('');openModal('Vendor Statement',html)}
+async function archivePurchase(id){if(!confirm('Archive this purchase record?'))return;let {error}=await db.from('vendor_transactions').update({archived_at:new Date().toISOString()}).eq('id',id);if(error)return alert(error.message);await refreshAll()}
 
 /* REPORTS */
+function dateIn(d,from,to){return (!from||d>=from)&&(!to||d<=to)}
+function selectedRooms(){return [...$('rRooms').selectedOptions].map(o=>o.value)}
 function makeReport(){
- const type=val('reportType'),now=new Date();
- let from=val('reportFrom'),to=val('reportTo');
- if(type==='daily'){from=to=today()}
- if(type==='weekly'){const d=new Date();d.setDate(d.getDate()-d.getDay());from=d.toISOString().slice(0,10);const e=new Date(d);e.setDate(e.getDate()+6);to=e.toISOString().slice(0,10)}
- if(type==='monthly'){from=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10);to=new Date(now.getFullYear(),now.getMonth()+1,0).toISOString().slice(0,10)}
- if(type==='yearly'){from=now.getFullYear()+'-01-01';to=now.getFullYear()+'-12-31'}
- if(!from||!to||from>to)return msg('Select a valid report date range');
- const bs=bookings.filter(b=>b.check_in>=from&&b.check_in<=to&&!['cancelled','no_show'].includes(b.status));
- const ps=payments.filter(p=>(p.created_at||'').slice(0,10)>=from&&(p.created_at||'').slice(0,10)<=to);
- const es=expenses.filter(x=>(x.expense_date||x.created_at||'').slice(0,10)>=from&&(x.expense_date||x.created_at||'').slice(0,10)<=to);
- const vs=purchases.filter(x=>(x.purchase_date||x.created_at||'').slice(0,10)>=from&&(x.purchase_date||x.created_at||'').slice(0,10)<=to);
- const received=sum(ps.filter(p=>p.payment_type!=='refund'),p=>p.amount)-sum(ps.filter(p=>p.payment_type==='refund'),p=>p.amount);
- const expenseTotal=sum(es,x=>x.amount),purchaseTotal=sum(vs,x=>x.amount);
- const roomRevenue=sum(bs,b=>b.total_amount);
- const occupancy=rooms.length?Math.round(bs.length/rooms.length*100):0;
- reportData=[
-  {category:'Booking Revenue',count:bs.length,amount:roomRevenue,details:'Bookings by check-in date'},
-  {category:'Payments Received (net)',count:ps.length,amount:received,details:'Payments less refunds by transaction date'},
-  {category:'Expenses',count:es.length,amount:expenseTotal,details:'Recorded operational expenses'},
-  {category:'Vendor Purchases',count:vs.length,amount:purchaseTotal,details:'Purchases recorded in period'},
-  {category:'Net Cash Movement',count:'—',amount:received-expenseTotal-purchaseTotal,details:'Collections less recorded expenses and purchases'},
-  {category:'Owner Investment (all time)',count:investments.length,amount:sum(investments,x=>x.amount),details:'Capital is not hotel revenue'},
-  {category:'Guest Outstanding (current)',count:bookings.length,amount:sum(bookings.filter(b=>!['cancelled','no_show','checked_out'].includes(b.status)),bookingBalance),details:'Current outstanding balances'}
- ];
- $('reportSummary').innerHTML=[
-  ['Booking Revenue',money(roomRevenue)],['Received',money(received)],['Expenses',money(expenseTotal)],['Net Cash',money(received-expenseTotal-purchaseTotal)]
- ].map(([k,v])=>`<div class="stat-card"><div class="stat-top">${k}</div><div class="stat-value" style="font-size:19px">${v}</div></div>`).join('');
- $('reportTable').innerHTML=reportData.map(x=>`<tr><td>${esc(x.category)}</td><td>${x.count}</td><td>${money(x.amount)}</td><td>${esc(x.details)}</td></tr>`).join('');
+ let from=$('rFrom').value,to=$('rTo').value,roomIds=selectedRooms(),floor=$('rFloor').value,guestId=$('rGuest').value,vendorId=$('rVendor').value;if(from&&to&&from>to)return alert('From date cannot be after To date.');
+ let allowedRooms=rooms.filter(r=>(!roomIds.length||roomIds.includes(String(r.id)))&&(!floor||String(r.floor)===floor)).map(r=>String(r.id));
+ let bs=bookings.filter(b=>dateIn(b.check_in,from,to)&&((!roomIds.length&&!floor)||allowedRooms.includes(String(b.room_id)))&&(!guestId||String(b.guest_id)===guestId));
+ let ps=payments.filter(p=>{let b=bookings.find(x=>String(x.id)===String(p.booking_id));return b&&bs.some(x=>String(x.id)===String(b.id))&&dateIn((p.created_at||'').slice(0,10),from,to)});
+ let es=expenses.filter(e=>dateIn(e.expense_date,from,to));let ts=purchases.filter(p=>(!vendorId||String(p.vendor_id)===vendorId)&&dateIn(p.transaction_date,from,to)&&((!roomIds.length&&!floor)||!p.room_id||allowedRooms.includes(String(p.room_id))));
+ let income=ps.reduce((s,p)=>s+Number(p.amount),0),cost=es.reduce((s,e)=>s+Number(e.amount),0),buy=ts.reduce((s,p)=>s+Number(p.amount),0);$('rIncome').textContent=money(income);$('rExpenses').textContent=money(cost);$('rPurchases').textContent=money(buy);$('rProfit').textContent=money(income-cost-buy);$('rBookingCount').textContent=bs.length;
+ let roomRows=rooms.filter(r=>allowedRooms.includes(String(r.id))).map(r=>{let rb=bs.filter(b=>String(b.room_id)===String(r.id)),rev=rb.reduce((s,b)=>s+Number(b.total_amount),0),paid=rb.reduce((s,b)=>s+paidFor(b.id),0);return `<tr><td>${esc(r.id)}</td><td>${esc(r.floor)}</td><td>${rb.length}</td><td>${money(rev)}</td><td>${money(paid)}</td><td>${money(rev-paid)}</td></tr>`}).join('');
+ $('roomReport').innerHTML='<div class="tablewrap"><table><tr><th>Room</th><th>Floor</th><th>Bookings</th><th>Charges</th><th>Paid</th><th>Balance</th></tr>'+roomRows+'</table></div>';
+ let cr=guestId?guests.filter(g=>String(g.id)===guestId):guestRanking().map(x=>x.g);
+ $('customerReport').innerHTML='<div class="tablewrap"><table><tr><th>Customer</th><th>Visits (all time)</th><th>All-time charges</th><th>All-time paid</th><th>Outstanding</th></tr>'+cr.map(g=>{let gb=bookings.filter(b=>String(b.guest_id)===String(g.id)),ch=gb.reduce((s,b)=>s+Number(b.total_amount),0),pd=gb.reduce((s,b)=>s+paidFor(b.id),0);return `<tr><td>${esc(g.full_name)}</td><td>${gb.length}</td><td>${money(ch)}</td><td>${money(pd)}</td><td>${money(ch-pd)}</td></tr>`}).join('')+'</table></div>';
+ $('reportDetails').innerHTML='<div class="tablewrap"><table><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Charges</th><th>Paid</th><th>Balance</th><th>Status</th></tr>'+bs.map(b=>`<tr><td>${esc(b.booking_no)}</td><td>${esc(guestName(b.guest_id))}</td><td>${esc(b.room_id)}</td><td>${esc(b.check_in)}</td><td>${money(b.total_amount)}</td><td>${money(paidFor(b.id))}</td><td>${money(Number(b.total_amount)-paidFor(b.id))}</td><td>${esc(b.status)}</td></tr>`).join('')+'</table></div>';
+ let selectedGuest=guests.find(g=>String(g.id)===guestId);if(selectedGuest){let gb=bookings.filter(b=>String(b.guest_id)===guestId),rows=gb.map(b=>`<tr><td>${esc(b.check_in)}</td><td>${esc(b.booking_no)}</td><td>${esc(b.room_id)}</td><td>${money(b.total_amount)}</td><td>${money(paidFor(b.id))}</td><td>${money(Number(b.total_amount)-paidFor(b.id))}</td></tr>`).join('');$('ledgerReport').innerHTML=`<p><b>${esc(selectedGuest.full_name)}</b> · ${esc(selectedGuest.phone)}</p><div class="tablewrap"><table><tr><th>Date</th><th>Booking</th><th>Room</th><th>Debit / Charges</th><th>Credit / Paid</th><th>Balance</th></tr>${rows}</table></div>`}else $('ledgerReport').innerHTML='<p class="small">Choose one customer in the filter to display their statement.</p>';
+ reportData={bs,ps,es,ts,from,to}
 }
 function exportReport(){
- if(!reportData.length)makeReport();
- if(!reportData.length)return;
- const rows=[['Category','Count','Amount','Details'],...reportData.map(x=>[x.category,x.count,x.amount,x.details])];
- downloadCSV(rows,'greyson-report-'+today()+'.csv');
-}
-function downloadCSV(rows,name){
- const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
- const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
-}
-function backupData(){
- const data={exported_at:stamp(),rooms,guests,bookings,payments,expenses,inventory,vendors,purchases,vendorPayments,investments};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='greyson-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url);
- msg('Backup downloaded');
+ if(!reportData.bs){makeReport();if(!reportData.bs)return}let rows=[['Booking','Guest','Room','Check-in','Check-out','Total','Paid','Balance','Status']];reportData.bs.forEach(b=>rows.push([b.booking_no,guestName(b.guest_id),b.room_id,b.check_in,b.check_out,b.total_amount,paidFor(b.id),Number(b.total_amount)-paidFor(b.id),b.status]));
+ let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Greyson-Report-'+today()+'.csv';a.click();URL.revokeObjectURL(url)
 }
 
-/* STAFF */
-function renderStaff(){
- $('staffTable').innerHTML=staff.length?staff.map(x=>`<tr><td>${esc(x.full_name||x.name||'—')}</td><td>${esc(x.email||'—')}</td><td>${esc(x.role||'staff')}</td><td>${esc(x.status||'Active')}</td><td><button class="btn btn-secondary btn-small" onclick="changeStaffRole('${x.id}')">Change Role</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No staff profiles found</td></tr>';
- $('activityTable').innerHTML=activityLogs.length?activityLogs.slice(0,100).map(x=>`<tr><td>${esc((x.created_at||'').replace('T',' ').slice(0,16))}</td><td>${esc(staff.find(s=>s.id===x.user_id)?.full_name||'Staff')}</td><td>${esc(x.activity||'—')}</td><td>${esc(x.details||'')}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No activity logs available</td></tr>';
-}
-function openStaffModal(){
- openModal('Add Staff Profile',`<p class="muted" style="font-size:12px">Create the staff login account in Supabase Authentication first. Then enter the same User ID and details here.</p><div class="form-grid"><div class="field span-2"><label>Supabase Auth User ID *</label><input id="sId" placeholder="UUID from Authentication users"></div><div class="field"><label>Full Name</label><input id="sName"></div><div class="field"><label>Email</label><input id="sEmail" type="email"></div><div class="field"><label>Role</label><select id="sRole"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div><div class="modal-actions"><button class="btn btn-primary" onclick="addStaffProfile()">Save Profile</button></div>`);
-}
-async function addStaffProfile(){
- const id=val('sId');if(!id||!val('sEmail'))return msg('User ID and email required');
- try{
-  await insertRow('profiles',{id,full_name:val('sName'),email:val('sEmail'),role:val('sRole')});
-  await refreshAll();closeModal();msg('Staff profile saved');
- }catch(e){msg(e.message)}
-}
-async function changeStaffRole(id){
- if(String(currentProfile?.role).toLowerCase()!=='admin')return msg('Admin permission required');
- const x=staff.find(s=>s.id===id);if(!x)return;
- const role=prompt('Enter role: admin or staff',x.role||'staff');
- if(!['admin','staff'].includes(String(role||'').toLowerCase()))return msg('Invalid role');
- try{await updateRow('profiles',id,{role:role.toLowerCase()});await refreshAll();msg('Role updated')}
- catch(e){msg(e.message)}
-}
-
-/* OPTIONAL REALTIME UPDATES */
-function enableRealtime(){
- if(!db)return;
- try{
-  db.channel('greyson-live-updates')
-   .on('postgres_changes',{event:'*',schema:'public'},()=>refreshAll())
-   .subscribe();
- }catch(e){console.warn('Realtime not enabled',e.message)}
-}
-
-/* INITIALIZATION */
-document.addEventListener('DOMContentLoaded',()=>{
- setDefaults();
- connect();
- if($('loginPassword')){
-  $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
- }
- if($('reportFrom'))$('reportFrom').value=today();
- if($('reportTo'))$('reportTo').value=today();
- const savedUrl=localStorage.getItem('greyson_url');
- const savedKey=localStorage.getItem('greyson_key');
- if(savedUrl&&savedKey&&db){
-  db.auth.getSession().then(async({data,error})=>{
-   if(error||!data.session)return;
-   currentUser=data.session.user;
-   const {data:profile}=await db.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
-   if(profile&&['admin','staff'].includes(String(profile.role||'').toLowerCase())){
-    currentProfile=profile;
-    $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');
-    $('userChip').textContent=profile.full_name||profile.name||currentUser.email;
-    await refreshAll();enableRealtime();
-   }
-  });
- }
-});
-
-/* Wrap login so realtime starts after successful sign-in */
-const originalLogin=login;
-login=async function(){
- await originalLogin();
- if(currentUser&&currentProfile){
-  enableRealtime();
- }
-};
+/* START */
+$('projectUrl').value=localStorage.getItem('greyson_url')||'';$('publishableKey').value=localStorage.getItem('greyson_key')||'';let saved=localStorage.getItem('greyson_login_email')||'';$('loginEmail').value=saved;$('rememberEmail').checked=!!saved;setDefaults();
 </script>
 </body>
 </html>
